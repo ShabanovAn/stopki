@@ -21,7 +21,7 @@ Telegram Mini App для поиска работы: лента вакансий 
 | Кабинет работодателя и модерация | готово (S9) |
 | AI-помощник и резюме | готово на mock-провайдере (S10); реальный ключ — за владельцем |
 | PRO и лимиты | готово (S11); платежи — после правил Telegram |
-| Масштаб: поиск, метрики, нагрузка | запланировано (S12) |
+| Масштаб: поиск, метрики, нагрузка, бэкапы | готово (S12) |
 | UI Emerald Noir | все экраны MVP, включая кабинет работодателя и AI |
 
 ## Требования
@@ -162,6 +162,8 @@ infra             docker compose, Dockerfile, nginx
 18. [Отчёт S9](docs/17-s9-report.md)
 19. [Отчёт S10](docs/18-s10-report.md)
 20. [Отчёт S11](docs/19-s11-report.md)
+21. [Отчёт S12](docs/20-s12-report.md)
+22. [Итог MVP и что осталось владельцу](docs/21-mvp-final.md)
 
 ## Команды
 
@@ -175,6 +177,16 @@ infra             docker compose, Dockerfile, nginx
 | `pnpm db:migrate` | миграции Prisma |
 | `pnpm db:seed` | сиды (тарифы) |
 | `pnpm infra:up` / `infra:down` | инфраструктура в Docker |
+
+## Эксплуатация
+
+```bash
+node scripts/loadtest.mjs http://127.0.0.1:3000 10 10   # RPS и перцентили
+powershell -File scripts/backup.ps1                     # дамп в backups/
+powershell -File scripts/restore-test.ps1               # проверка восстановления
+```
+
+Метрики в формате Prometheus: `GET /api/metrics` с заголовком `X-Admin-Token` (счётчики HTTP и гейджи по вакансиям, источникам, пользователям, откликам).
 
 ## Принципы
 

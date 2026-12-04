@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AiModule } from './ai/ai.module';
 import { ApplicationsModule } from './applications/applications.module';
 import { AuthModule } from './auth/auth.module';
@@ -7,6 +8,8 @@ import { FavoritesModule } from './favorites/favorites.module';
 import { FeedModule } from './feed/feed.module';
 import { HealthModule } from './health/health.module';
 import { JobsModule } from './jobs/jobs.module';
+import { MetricsInterceptor } from './metrics/metrics.interceptor';
+import { MetricsModule } from './metrics/metrics.module';
 import { EmployerModule } from './employer/employer.module';
 import { EntitlementsModule } from './entitlements/entitlements.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -34,6 +37,8 @@ import { SourcesModule } from './sources/sources.module';
     ResumesModule,
     AiModule,
     EntitlementsModule,
+    MetricsModule,
   ],
+  providers: [{ provide: APP_INTERCEPTOR, useClass: MetricsInterceptor }],
 })
 export class AppModule {}
