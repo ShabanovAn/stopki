@@ -8,6 +8,7 @@ import { FeedModule } from './feed/feed.module';
 import { HealthModule } from './health/health.module';
 import { JobsModule } from './jobs/jobs.module';
 import { EmployerModule } from './employer/employer.module';
+import { EntitlementsModule } from './entitlements/entitlements.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { RedisModule } from './redis/redis.module';
@@ -32,6 +33,7 @@ import { SourcesModule } from './sources/sources.module';
     EmployerModule,
     ResumesModule,
     AiModule,
+    EntitlementsModule,
   ],
 })
 export class AppModule {}

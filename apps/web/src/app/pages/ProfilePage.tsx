@@ -45,6 +45,13 @@ export function ProfilePage() {
 
       <div className="mt-4 space-y-2">
         <Link
+          to="/plan"
+          className="flex items-center justify-between rounded-2xl border border-gold/25 bg-gold/5 px-4 py-3.5"
+        >
+          <span className="text-[14px] text-gold">Тариф и лимиты</span>
+          <Icon name="chevron-right" size={16} className="text-gold" />
+        </Link>
+        <Link
           to="/ai"
           className="flex items-center justify-between rounded-2xl border border-gold/25 bg-gold/5 px-4 py-3.5"
         >

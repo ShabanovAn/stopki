@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import type { FavoriteItem, FavoritesResponse } from '@stopki/shared';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.module';
+import { EntitlementsService } from '../entitlements/entitlements.service';
 import { toJobCard, toMatchProfile } from '../feed/job-card.mapper';
 import { decodeFavoriteCursor, encodeFavoriteCursor } from './favorites-cursor';
 
@@ -11,7 +12,10 @@ const JOB_INCLUDE = {
 
 @Injectable()
 export class FavoritesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly entitlements: EntitlementsService,
+  ) {}
 
   async list(userId: string, limit: number, rawCursor?: string): Promise<FavoritesResponse> {
     const cursor = rawCursor ? decodeFavoriteCursor(rawCursor) : null;
@@ -66,6 +70,14 @@ export class FavoritesService {
     const job = await this.prisma.job.findUnique({ where: { id: jobId }, select: { id: true } });
     if (!job) {
       throw new NotFoundException({ code: 'JOB_NOT_FOUND', message: 'Вакансия не найдена' });
+    }
+
+    const existing = await this.prisma.favorite.findUnique({
+      where: { userId_jobId: { userId, jobId } },
+      select: { userId: true },
+    });
+    if (!existing) {
+      await this.entitlements.assertCanAddFavorite(userId);
     }
 
     await this.prisma.$transaction([

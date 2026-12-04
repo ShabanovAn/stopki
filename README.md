@@ -20,7 +20,8 @@ Telegram Mini App для поиска работы: лента вакансий 
 | Реестр источников и конвейер | готово на фикстурах (S8); живой hh — за владельцем |
 | Кабинет работодателя и модерация | готово (S9) |
 | AI-помощник и резюме | готово на mock-провайдере (S10); реальный ключ — за владельцем |
-| PRO и лимиты | запланировано (S11) |
+| PRO и лимиты | готово (S11); платежи — после правил Telegram |
+| Масштаб: поиск, метрики, нагрузка | запланировано (S12) |
 | UI Emerald Noir | все экраны MVP, включая кабинет работодателя и AI |
 
 ## Требования
@@ -88,6 +89,8 @@ docker compose -f infra/docker-compose.yml --profile app up --build
 
 ![AI-помощник](docs/assets/s10-ai.png)
 
+![Тариф и лимиты](docs/assets/s11-plan.png)
+
 ## Вход
 
 - **В Telegram** — приложение читает `initData` и отправляет его на `POST /api/v1/auth/telegram`; подпись проверяется на сервере. Нужен `TELEGRAM_BOT_TOKEN` в `apps/api/.env` и HTTPS-адрес Mini App (для локальной проверки — туннель cloudflared/ngrok).
@@ -124,6 +127,7 @@ Access-токен живёт 15 минут и хранится только в �
 | GET/POST | `/api/v1/resumes` | резюме и версии |
 | GET | `/api/v1/ai/usage` | лимит AI по тарифу |
 | POST | `/api/v1/ai/resume/parse`, `/ai/resume/adapt`, `/ai/cover-letter` | AI-черновики |
+| GET | `/api/v1/me/entitlements` | тариф, лимиты и использование |
 
 ## Структура
 
@@ -157,6 +161,7 @@ infra             docker compose, Dockerfile, nginx
 17. [Отчёт S8](docs/16-s8-report.md)
 18. [Отчёт S9](docs/17-s9-report.md)
 19. [Отчёт S10](docs/18-s10-report.md)
+20. [Отчёт S11](docs/19-s11-report.md)
 
 ## Команды
 

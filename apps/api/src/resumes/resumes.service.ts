@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Resume, ResumeDetail, ResumesResponse, resumeVersionSchema } from '@stopki/shared';
 import type { z } from 'zod';
+import { EntitlementsService } from '../entitlements/entitlements.service';
 import { PrismaService } from '../prisma/prisma.module';
 
 type ResumeVersion = z.infer<typeof resumeVersionSchema>;
@@ -31,7 +32,10 @@ function toVersion(version: {
 
 @Injectable()
 export class ResumesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly entitlements: EntitlementsService,
+  ) {}
 
   async list(userId: string): Promise<ResumesResponse> {
     const resumes = await this.prisma.resume.findMany({
@@ -78,6 +82,8 @@ export class ResumesService {
     if (!resume || resume.userId !== userId) {
       throw new NotFoundException({ code: 'RESUME_NOT_FOUND', message: 'Резюме не найдено' });
     }
+
+    await this.entitlements.assertCanAddResumeVersion(userId, resumeId);
 
     if (input.origin === 'ai') {
       if (!input.aiRunId) {

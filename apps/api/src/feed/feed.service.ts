@@ -1,8 +1,9 @@
-﻿import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import type { FeedResponse, JobCard } from '@stopki/shared';
 import type { SignalKind } from '@prisma/client';
 import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
+import { EntitlementsService } from '../entitlements/entitlements.service';
 import { PrismaService } from '../prisma/prisma.module';
 import { decodeCursor, encodeCursor, type FeedCursor } from './cursor';
 import { toJobCard, toMatchProfile } from './job-card.mapper';
@@ -14,6 +15,7 @@ const FEED_CANDIDATES = 200;
 export class FeedService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly entitlements: EntitlementsService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -64,6 +66,28 @@ export class FeedService {
     });
     const knownIds = new Set(knownJobs.map((job) => job.id));
     const valid = signals.filter((signal) => knownIds.has(signal.jobId));
+
+    // Свайп вправо сохраняет в избранное — проверяем лимит тарифа заранее.
+    const saveIds = [...new Set(valid.filter((signal) => signal.kind === 'save').map((signal) => signal.jobId))];
+    if (saveIds.length > 0) {
+      const existing = await this.prisma.favorite.findMany({
+        where: { userId, jobId: { in: saveIds } },
+        select: { jobId: true },
+      });
+      const existingIds = new Set(existing.map((favorite) => favorite.jobId));
+      const newSaves = saveIds.filter((jobId) => !existingIds.has(jobId));
+
+      if (newSaves.length > 0) {
+        const view = await this.entitlements.get(userId);
+        if (view.usage.favorites + newSaves.length > view.limits.favorites) {
+          throw new ForbiddenException({
+            code: 'PLAN_LIMIT_REACHED',
+            message: `Лимит избранного на тарифе ${view.planName}: ${view.limits.favorites}`,
+            details: { limit: view.limits.favorites, plan: view.plan },
+          });
+        }
+      }
+    }
 
     await this.prisma.$transaction(async (tx) => {
       for (const signal of valid) {

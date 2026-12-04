@@ -5,3 +5,4 @@ export * from './search';
 export * from './jobs';
 export * from './employer';
 export * from './ai';
+export * from './entitlements';
