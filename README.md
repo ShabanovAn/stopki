@@ -15,8 +15,9 @@ Telegram Mini App для поиска работы: лента вакансий 
 | Стопка со свайпами и отменой | готово (S3) |
 | Поиск с фильтрами и сортировками | готово (S4) |
 | Избранное с заметками | готово (S5) |
-| Детальная вакансия и отклики | запланировано (S6) |
-| UI Emerald Noir | вход, онбординг, стопка, поиск, избранное |
+| Детальная вакансия и отклики | готово (S6) |
+| Дизайн-система и состояния | запланировано (S7) |
+| UI Emerald Noir | вход, онбординг, стопка, поиск, избранное, вакансия, отклики |
 
 ## Требования
 
@@ -75,6 +76,8 @@ docker compose -f infra/docker-compose.yml --profile app up --build
 
 ![Избранное](docs/assets/s5-favorites.png)
 
+![Вакансия](docs/assets/s6-job.png)
+
 ## Вход
 
 - **В Telegram** — приложение читает `initData` и отправляет его на `POST /api/v1/auth/telegram`; подпись проверяется на сервере. Нужен `TELEGRAM_BOT_TOKEN` в `apps/api/.env` и HTTPS-адрес Mini App (для локальной проверки — туннель cloudflared/ngrok).
@@ -100,6 +103,9 @@ Access-токен живёт 15 минут и хранится только в �
 | DELETE | `/api/v1/feed/signals/:jobId` | отмена решения |
 | GET | `/api/v1/search` | поиск с фильтрами и сортировками |
 | GET/POST/DELETE/PATCH | `/api/v1/favorites` | избранное и заметки |
+| GET | `/api/v1/jobs/:id` | детальная вакансия |
+| POST | `/api/v1/jobs/:id/apply` | отклик (внутренний или переход) |
+| GET | `/api/v1/applications` | история откликов |
 
 ## Структура
 
@@ -128,6 +134,7 @@ infra             docker compose, Dockerfile, nginx
 12. [Отчёт S3](docs/11-s3-report.md)
 13. [Отчёт S4](docs/12-s4-report.md)
 14. [Отчёт S5](docs/13-s5-report.md)
+15. [Отчёт S6](docs/14-s6-report.md)
 
 ## Команды
 

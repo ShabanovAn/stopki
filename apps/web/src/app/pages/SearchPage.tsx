@@ -195,7 +195,7 @@ export function SearchPage() {
         )}
 
         {items.map((job) => (
-          <JobCard key={job.id} job={job} />
+          <JobCard key={job.id} job={job} to={`/jobs/${job.id}`} />
         ))}
       </div>
 

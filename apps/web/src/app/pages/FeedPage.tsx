@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { DecisiveSignal } from '@stopki/shared';
 import { hapticImpact } from '../../shared/lib/telegram';
 import { Icon } from '../../shared/ui/Icon';
@@ -9,6 +10,7 @@ import { useFeed } from '../../features/feed/useFeed';
 import { useSignals } from '../../features/feed/useSignals';
 
 export function FeedPage() {
+  const navigate = useNavigate();
   const feed = useFeed(10);
   const { cards, top, undoItem, append, decide, undo: undoStack, restore } = useCardStack();
   const signals = useSignals();
@@ -92,7 +94,13 @@ export function FeedPage() {
               />
             )}
 
-            <SwipeCard key={top.id} job={top} flyDirection={flyDirection} onDecide={commit} />
+            <SwipeCard
+              key={top.id}
+              job={top}
+              flyDirection={flyDirection}
+              onDecide={commit}
+              onOpen={() => navigate(`/jobs/${top.id}`)}
+            />
           </div>
 
           <div className="mt-5 flex items-start justify-center gap-10">

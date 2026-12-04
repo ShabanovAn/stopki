@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { FavoriteItem } from '@stopki/shared';
 import { JobCardBody } from '../feed/JobCard';
 import { Icon } from '../../shared/ui/Icon';
@@ -26,7 +27,9 @@ export function FavoriteCard({ item, onDelete, onSaveNote }: FavoriteCardProps) 
 
   return (
     <div className="space-y-2">
-      <JobCardBody job={item} />
+      <Link to={`/jobs/${item.id}`} className="block">
+        <JobCardBody job={item} />
+      </Link>
 
       <div className="rounded-2xl border border-emerald/15 bg-surface-1 px-4 py-3">
         {editing ? (

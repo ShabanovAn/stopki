@@ -154,11 +154,81 @@ async function seedDemoJobs(): Promise<number> {
   return jobs.length;
 }
 
+async function seedPlatformJobs(): Promise<number> {
+  const platformJobs = [
+    {
+      title: 'Product Designer',
+      company: 'Стопки',
+      description:
+        'Ищем продуктового дизайнера в команду «Стопок». Задачи: развивать дизайн-систему Emerald Noir, проектировать сценарии поиска работы, проводить интервью с соискателями. Работа удалённая, команда небольшая — влияние на продукт с первого дня.',
+      salaryMin: 180000,
+      salaryMax: 260000,
+      skills: ['Figma', 'Design System', 'UX Research'],
+      workMode: 'remote' as WorkMode,
+    },
+    {
+      title: 'QA Engineer',
+      company: 'Стопки',
+      description:
+        'Нужен QA-инженер для проверки мобильного Mini App и API. Автоматизация на Playwright, тест-планы, релизные проверки. Удалённо, гибкий график.',
+      salaryMin: 140000,
+      salaryMax: 190000,
+      skills: ['Playwright', 'TypeScript', 'API Testing'],
+      workMode: 'remote' as WorkMode,
+    },
+  ];
+
+  let created = 0;
+
+  for (const item of platformJobs) {
+    const existing = await prisma.job.findFirst({
+      where: { title: item.title, companyName: item.company, ownerType: 'platform' },
+      select: { id: true },
+    });
+
+    if (existing) {
+      continue;
+    }
+
+    await prisma.job.create({
+      data: {
+        ownerType: 'platform',
+        title: item.title,
+        titleNormalized: item.title.toLowerCase(),
+        companyName: item.company,
+        description: item.description,
+        salaryMin: item.salaryMin,
+        salaryMax: item.salaryMax,
+        salaryCurrency: 'RUB',
+        locationCity: null,
+        countryCode: 'RU',
+        workMode: item.workMode,
+        employmentType: 'full_time',
+        experienceLevel: 'middle',
+        skills: item.skills,
+        publishedAt: new Date(),
+        lastSeenAt: new Date(),
+        lastCheckedAt: new Date(),
+        status: 'active',
+        qualityScore: 1,
+        dataOrigin: 'demo',
+      },
+    });
+
+    created += 1;
+  }
+
+  return created;
+}
+
 async function main(): Promise<void> {
   await seedPlans();
   const demoCount = await seedDemoJobs();
+  const platformCount = await seedPlatformJobs();
 
-  console.warn(`Сиды применены: тарифы ${plans.map((plan) => plan.code).join(', ')}, демо-вакансий: ${demoCount}`);
+  console.warn(
+    `Сиды применены: тарифы ${plans.map((plan) => plan.code).join(', ')}, демо-вакансий: ${demoCount}, вакансий платформы: ${platformCount}`,
+  );
 }
 
 main()

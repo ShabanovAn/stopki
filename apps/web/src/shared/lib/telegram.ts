@@ -18,6 +18,7 @@ export interface TelegramWebApp {
     impactOccurred(style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft'): void;
     notificationOccurred(type: 'error' | 'success' | 'warning'): void;
   };
+  openLink?(url: string, options?: { try_instant_view?: boolean }): void;
   BackButton?: {
     show(): void;
     hide(): void;
@@ -55,4 +56,14 @@ export function initTelegramViewport(): void {
 
 export function hapticImpact(style: 'light' | 'medium' | 'heavy' = 'light'): void {
   getTelegramWebApp()?.HapticFeedback?.impactOccurred(style);
+}
+
+/** Внешние ссылки открываем средствами Telegram, если приложение внутри мессенджера. */
+export function openExternalLink(url: string): void {
+  const webApp = getTelegramWebApp();
+  if (webApp?.openLink) {
+    webApp.openLink(url);
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
 }

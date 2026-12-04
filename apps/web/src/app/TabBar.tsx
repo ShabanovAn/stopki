@@ -19,7 +19,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Основная навигация"
-      className="absolute inset-x-0 bottom-0 z-20 border-t border-white/5 bg-bg/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[480px] border-t border-white/5 bg-bg/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
     >
       <ul className="flex items-stretch justify-between px-2 py-1.5">
         {tabs.map((tab) => (
@@ -36,7 +36,11 @@ export function TabBar() {
             >
               {({ isActive }) => (
                 <>
-                  <Icon name={tab.icon} size={22} filled={isActive} />
+                  <Icon
+                    name={tab.icon}
+                    size={22}
+                    filled={isActive && (tab.icon === 'heart' || tab.icon === 'stack')}
+                  />
                   <span>{tab.label}</span>
                 </>
               )}

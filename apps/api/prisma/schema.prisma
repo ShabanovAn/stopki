@@ -47,6 +47,7 @@ model User {
   profile      Profile?
   jobSignals   UserJobSignal[]
   favorites    Favorite[]
+  applications Application[]
 
   @@map("users")
 }
@@ -243,6 +244,7 @@ model Job {
   sources JobSource[]
   signals UserJobSignal[]
   favorites Favorite[]
+  applications Application[]
 
   @@index([status, publishedAt])
   @@map("jobs")
@@ -307,4 +309,60 @@ model Favorite {
   @@id([userId, jobId])
   @@index([userId, createdAt])
   @@map("favorites")
+}
+
+// ---------------------------------------------------------------------------
+// Отклики (S6). Статус sent выставляется только при подтверждении:
+// внутренний отклик подтверждает платформа, внешний — сам пользователь вручную.
+// ---------------------------------------------------------------------------
+
+enum ApplicationChannel {
+  internal
+  external_redirect
+  telegram
+}
+
+enum ApplicationStatus {
+  draft
+  redirected
+  sent
+  responded
+  closed
+  cancelled
+}
+
+model Application {
+  id                 String             @id @default(uuid()) @db.Uuid
+  userId             String             @map("user_id") @db.Uuid
+  jobId              String             @map("job_id") @db.Uuid
+  channel            ApplicationChannel
+  status             ApplicationStatus  @default(draft)
+  coverLetter        String?            @map("cover_letter")
+  redirectUrl        String?            @map("redirect_url")
+  confirmedAt        DateTime?          @map("confirmed_at")
+  confirmationSource String?            @map("confirmation_source")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  user   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job    Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  events ApplicationEvent[]
+
+  @@unique([userId, jobId, channel])
+  @@index([userId, createdAt])
+  @@map("applications")
+}
+
+model ApplicationEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @map("application_id") @db.Uuid
+  fromStatus    String?  @map("from_status")
+  toStatus      String   @map("to_status")
+  note          String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+  @@map("application_events")
 }

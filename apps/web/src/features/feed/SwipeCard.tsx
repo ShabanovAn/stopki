@@ -7,17 +7,19 @@ interface SwipeCardProps {
   job: JobCardData;
   flyDirection: DecisiveSignal | null;
   onDecide: (kind: DecisiveSignal) => void;
+  onOpen: () => void;
 }
 
 const SWIPE_DISTANCE = 90;
 
-export function SwipeCard({ job, flyDirection, onDecide }: SwipeCardProps) {
+export function SwipeCard({ job, flyDirection, onDecide, onOpen }: SwipeCardProps) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-260, 0, 260], [-16, 0, 16]);
   const saveOpacity = useTransform(x, [20, 120], [0, 1]);
   const skipOpacity = useTransform(x, [-120, -20], [1, 0]);
   const reduceMotion = useReducedMotion();
   const decided = useRef(false);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const [leaving, setLeaving] = useState(false);
 
   const fly = useCallback(
@@ -59,6 +61,20 @@ export function SwipeCard({ job, flyDirection, onDecide }: SwipeCardProps) {
           fly('skip');
         } else {
           void animate(x, 0, { type: 'spring', stiffness: 320, damping: 28 });
+        }
+      }}
+      onPointerDown={(event) => {
+        pointerStart.current = { x: event.clientX, y: event.clientY };
+      }}
+      onPointerUp={(event) => {
+        const start = pointerStart.current;
+        pointerStart.current = null;
+        if (!start || leaving) {
+          return;
+        }
+        const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+        if (distance < 10) {
+          onOpen();
         }
       }}
       className="relative z-10 touch-pan-y select-none"

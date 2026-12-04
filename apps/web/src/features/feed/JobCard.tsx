@@ -1,4 +1,5 @@
-﻿import type { JobCard as JobCardData } from '@stopki/shared';
+import { Link } from 'react-router-dom';
+import type { JobCard as JobCardData } from '@stopki/shared';
 
 const WORK_MODE_LABEL: Record<string, string> = {
   office: 'Офис',
@@ -117,7 +118,15 @@ export function JobCardBody({ job }: { job: JobCardData }) {
   );
 }
 
-export function JobCard({ job }: { job: JobCardData }) {
+export function JobCard({ job, to }: { job: JobCardData; to?: string }) {
+  if (to) {
+    return (
+      <Link to={to} className="block">
+        <JobCardBody job={job} />
+      </Link>
+    );
+  }
+
   return (
     <article className="h-full">
       <JobCardBody job={job} />
