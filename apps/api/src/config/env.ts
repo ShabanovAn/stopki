@@ -24,8 +24,8 @@ const rawEnvSchema = z.object({
   AI_BASE_URL: z.url().default('https://api.openai.com/v1'),
   AI_API_KEY: z.string().min(10).optional(),
   AI_MODEL: z.string().default('gpt-4o-mini'),
-  AI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
-  AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(4_000).default(800),
+  AI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(180_000).default(60_000),
+  AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(16_000).default(2_000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
 

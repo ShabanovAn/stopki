@@ -4,7 +4,10 @@ import type { Env } from '../config/env';
 import type { LlmProvider, LlmRequest, LlmResponse } from './provider.types';
 
 interface ChatCompletionResponse {
-  choices?: Array<{ message?: { content?: string } }>;
+  choices?: Array<{
+    message?: { content?: string; reasoning_content?: string };
+    finish_reason?: string;
+  }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number };
 }
 
@@ -42,7 +45,11 @@ export class OpenAiProvider implements LlmProvider {
     const content = data.choices?.[0]?.message?.content;
 
     if (typeof content !== 'string' || content.trim().length === 0) {
-      throw new Error('AI-провайдер вернул пустой ответ');
+      const finish = data.choices?.[0]?.finish_reason ?? 'unknown';
+      const hasReasoning = Boolean(data.choices?.[0]?.message?.reasoning_content);
+      throw new Error(
+        `AI-провайдер вернул пустой ответ (finish=${finish}, reasoning=${hasReasoning})`,
+      );
     }
 
     return {
