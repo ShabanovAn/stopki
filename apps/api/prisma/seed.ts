@@ -221,13 +221,63 @@ async function seedPlatformJobs(): Promise<number> {
   return created;
 }
 
+interface SourceSeed {
+  slug: string;
+  name: string;
+  kind: 'api' | 'rss' | 'telegram' | 'website' | 'manual' | 'partner';
+  status: 'draft' | 'active' | 'paused' | 'degraded' | 'blocked' | 'retired';
+  url: string | null;
+  accessBasis: string;
+  trustScore: number;
+  owner: string;
+  notes: string;
+  pollingPolicy: Record<string, unknown>;
+}
+
+async function seedSources(): Promise<number> {
+  const raw = await readFile(join(process.cwd(), '..', '..', 'data', 'sources.seed.json'), 'utf8');
+  const sources = JSON.parse(raw) as SourceSeed[];
+
+  for (const source of sources) {
+    await prisma.source.upsert({
+      where: { slug: source.slug },
+      create: {
+        slug: source.slug,
+        name: source.name,
+        kind: source.kind,
+        status: source.status,
+        url: source.url,
+        accessBasis: source.accessBasis,
+        trustScore: source.trustScore,
+        owner: source.owner,
+        notes: source.notes,
+        pollingPolicy: source.pollingPolicy,
+      },
+      update: {
+        // Статус не перетираем: им управляет админка, а не сид.
+        name: source.name,
+        kind: source.kind,
+        url: source.url,
+        accessBasis: source.accessBasis,
+        trustScore: source.trustScore,
+        owner: source.owner,
+        notes: source.notes,
+        pollingPolicy: source.pollingPolicy,
+      },
+    });
+  }
+
+  return sources.length;
+}
+
 async function main(): Promise<void> {
   await seedPlans();
   const demoCount = await seedDemoJobs();
   const platformCount = await seedPlatformJobs();
+  const sourceCount = await seedSources();
 
   console.warn(
-    `Сиды применены: тарифы ${plans.map((plan) => plan.code).join(', ')}, демо-вакансий: ${demoCount}, вакансий платформы: ${platformCount}`,
+    `Сиды применены: тарифы ${plans.map((plan) => plan.code).join(', ')}, демо-вакансий: ${demoCount}, вакансий платформы: ${platformCount}, источников: ${sourceCount}`,
   );
 }
 

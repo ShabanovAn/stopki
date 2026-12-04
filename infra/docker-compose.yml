@@ -83,6 +83,8 @@ services:
       CORS_ORIGINS: http://localhost:5173
       JWT_SECRET: local-compose-jwt-secret-32-symbols-minimum
       DEV_AUTH_SECRET: local-development-secret
+      ADMIN_API_TOKEN: local-admin-token-16-symbols
+      HH_FIXTURES: 'true'
     ports:
       - '3000:3000'
     depends_on:
@@ -104,6 +106,8 @@ services:
       REDIS_URL: redis://redis:6379
       JWT_SECRET: local-compose-jwt-secret-32-symbols-minimum
       DEV_AUTH_SECRET: local-development-secret
+      ADMIN_API_TOKEN: local-admin-token-16-symbols
+      HH_FIXTURES: 'true'
     depends_on:
       postgres:
         condition: service_healthy

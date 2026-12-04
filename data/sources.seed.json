@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "hh-ru",
+    "name": "hh.ru",
+    "kind": "api",
+    "status": "draft",
+    "url": "https://api.hh.ru/vacancies",
+    "accessBasis": "Публичный API hh.ru; требуется регистрация приложения и User-Agent, см. условия API",
+    "trustScore": 0.95,
+    "owner": "владелец продукта",
+    "notes": "Первый коннектор S8. Живой доступ проверяется после регистрации приложения в hh.",
+    "pollingPolicy": { "intervalMinutes": 30, "maxPagesPerRun": 3, "perPage": 50, "requestsPerHour": 60, "priority": "high" }
+  },
+  {
+    "slug": "trudvsem",
+    "name": "Работа России (Трудвсем)",
+    "kind": "api",
+    "status": "draft",
+    "url": "https://opendata.trudvsem.ru/api/v1/vacancies",
+    "accessBasis": "Открытые данные портала «Работа России»",
+    "trustScore": 0.8,
+    "owner": "владелец продукта",
+    "notes": "Кандидат W1. Нужно проверить актуальный формат открытых данных.",
+    "pollingPolicy": { "intervalMinutes": 60, "maxPagesPerRun": 3, "priority": "medium" }
+  },
+  {
+    "slug": "superjob",
+    "name": "SuperJob",
+    "kind": "partner",
+    "status": "draft",
+    "url": "https://api.superjob.ru/2.0/vacancies/",
+    "accessBasis": "Партнёрский API SuperJob, требуется ключ приложения",
+    "trustScore": 0.9,
+    "owner": "владелец продукта",
+    "notes": "Требует договорённости и ключа.",
+    "pollingPolicy": { "intervalMinutes": 60, "maxPagesPerRun": 3, "priority": "medium" }
+  },
+  {
+    "slug": "rabota-ru",
+    "name": "Работа.ру",
+    "kind": "partner",
+    "status": "draft",
+    "url": "https://api.rabota.ru/",
+    "accessBasis": "Партнёрский API, требуется договор с площадкой",
+    "trustScore": 0.9,
+    "owner": "владелец продукта",
+    "notes": "Проверить условия партнёрского доступа.",
+    "pollingPolicy": { "intervalMinutes": 60, "maxPagesPerRun": 3, "priority": "medium" }
+  },
+  {
+    "slug": "zarplata-ru",
+    "name": "Zarplata.ru",
+    "kind": "website",
+    "status": "draft",
+    "url": "https://www.zarplata.ru/",
+    "accessBasis": "Публичный сайт; сбор только при разрешении robots.txt и условий использования",
+    "trustScore": 0.7,
+    "owner": "владелец продукта",
+    "notes": "Требует правовой проверки перед включением.",
+    "pollingPolicy": { "intervalMinutes": 180, "maxPagesPerRun": 2, "priority": "low" }
+  },
+  {
+    "slug": "gorodrabot",
+    "name": "GorodRabot",
+    "kind": "website",
+    "status": "draft",
+    "url": "https://gorodrabot.ru/",
+    "accessBasis": "Публичный сайт; сбор только при разрешении robots.txt",
+    "trustScore": 0.65,
+    "owner": "владелец продукта",
+    "notes": "Требует правовой проверки.",
+    "pollingPolicy": { "intervalMinutes": 180, "maxPagesPerRun": 2, "priority": "low" }
+  },
+  {
+    "slug": "habr-career",
+    "name": "Хабр Карьера",
+    "kind": "rss",
+    "status": "draft",
+    "url": "https://career.habr.com/",
+    "accessBasis": "Публичный сайт/RSS; условия использования уточняются",
+    "trustScore": 0.8,
+    "owner": "владелец продукта",
+    "notes": "IT-аудитория, хорошее качество описаний.",
+    "pollingPolicy": { "intervalMinutes": 120, "maxPagesPerRun": 2, "priority": "medium" }
+  },
+  {
+    "slug": "geekjob",
+    "name": "GeekJob",
+    "kind": "rss",
+    "status": "draft",
+    "url": "https://geekjob.ru/",
+    "accessBasis": "Публичный сайт/RSS; условия использования уточняются",
+    "trustScore": 0.75,
+    "owner": "владелец продукта",
+    "notes": "IT-вакансии, проверять наличие фида.",
+    "pollingPolicy": { "intervalMinutes": 120, "maxPagesPerRun": 2, "priority": "low" }
+  }
+]

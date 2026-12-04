@@ -10,6 +10,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { RedisModule } from './redis/redis.module';
 import { SearchModule } from './search/search.module';
+import { SourcesModule } from './sources/sources.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { SearchModule } from './search/search.module';
     FavoritesModule,
     JobsModule,
     ApplicationsModule,
+    SourcesModule,
   ],
 })
 export class AppModule {}

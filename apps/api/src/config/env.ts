@@ -15,6 +15,8 @@ const rawEnvSchema = z.object({
   INITDATA_MAX_AGE_SEC: z.coerce.number().int().min(60).max(86_400).default(3600),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   DEMO_MODE: z.enum(['true', 'false']).default('true'),
+  HH_FIXTURES: z.enum(['true', 'false']).default('false'),
+  ADMIN_API_TOKEN: z.string().min(16, 'ADMIN_API_TOKEN минимум 16 символов').optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
 
@@ -24,6 +26,7 @@ export type Env = z.infer<typeof rawEnvSchema> & {
   isDevelopment: boolean;
   isTest: boolean;
   demoMode: boolean;
+  useHhFixtures: boolean;
 };
 
 /**
@@ -46,6 +49,10 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error('DEMO_MODE=true запрещён в production: демо-вакансии не должны попадать в выдачу');
   }
 
+  if (isProduction && env.HH_FIXTURES === 'true') {
+    throw new Error('HH_FIXTURES=true запрещён в production: фикстуры не должны выглядеть как живой источник');
+  }
+
   if (isProduction && !env.TELEGRAM_BOT_TOKEN) {
     throw new Error('APP_ENV=production требует TELEGRAM_BOT_TOKEN');
   }
@@ -63,5 +70,6 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
     isDevelopment: env.APP_ENV === 'development',
     isTest: env.APP_ENV === 'test',
     demoMode,
+    useHhFixtures: env.HH_FIXTURES === 'true',
   };
 }

@@ -1,0 +1,48 @@
+import type { EmploymentType, ExperienceLevel, WorkMode } from '@prisma/client';
+
+export interface RawVacancyRecord {
+  externalId: string;
+  url: string;
+  publishedAt: Date | null;
+  payload: unknown;
+}
+
+export interface NormalizedVacancy {
+  externalId: string;
+  url: string;
+  title: string;
+  titleNormalized: string;
+  companyName: string;
+  description: string;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  salaryCurrency: string | null;
+  locationCity: string | null;
+  countryCode: string | null;
+  workMode: WorkMode | null;
+  employmentType: EmploymentType | null;
+  experienceLevel: ExperienceLevel | null;
+  skills: string[];
+  publishedAt: Date | null;
+  contentHash: string;
+}
+
+export interface FetchPageParams {
+  cursor: string | null;
+  perPage: number;
+}
+
+export interface FetchPageResult {
+  records: RawVacancyRecord[];
+  nextCursor: string | null;
+  hasMore: boolean;
+  httpStatus?: number;
+}
+
+export interface Connector {
+  readonly slug: string;
+  /** Хосты, которые обслуживает коннектор: позволяет завести второй источник на тот же API. */
+  readonly hosts: string[];
+  fetchPage(params: FetchPageParams): Promise<FetchPageResult>;
+  normalize(record: RawVacancyRecord): NormalizedVacancy;
+}

@@ -198,20 +198,64 @@ model Profile {
 }
 
 model Source {
-  id          String       @id @default(uuid()) @db.Uuid
-  slug        String       @unique
-  name        String
-  kind        SourceKind
-  status      SourceStatus @default(draft)
-  url         String?
-  accessBasis String?      @map("access_basis")
-  trustScore  Decimal      @default(0.5) @map("trust_score") @db.Decimal(3, 2)
-  createdAt   DateTime     @default(now()) @map("created_at")
-  updatedAt   DateTime     @updatedAt @map("updated_at")
+  id                  String       @id @default(uuid()) @db.Uuid
+  slug                String       @unique
+  name                String
+  kind                SourceKind
+  status              SourceStatus @default(draft)
+  url                 String?
+  accessBasis         String?      @map("access_basis")
+  trustScore          Decimal      @default(0.5) @map("trust_score") @db.Decimal(3, 2)
+  pollingPolicy       Json?        @map("polling_policy")
+  cursor              Json?
+  lastSuccessAt       DateTime?    @map("last_success_at")
+  lastErrorAt         DateTime?    @map("last_error_at")
+  lastError           String?      @map("last_error")
+  consecutiveFailures Int          @default(0) @map("consecutive_failures")
+  owner               String?
+  notes               String?
+  createdAt           DateTime     @default(now()) @map("created_at")
+  updatedAt           DateTime     @updatedAt @map("updated_at")
 
-  jobs JobSource[]
+  jobs        JobSource[]
+  runs        SourceRun[]
+  rawRecords  RawRecord[]
 
+  @@index([status, kind])
   @@map("sources")
+}
+
+model SourceRun {
+  id         String   @id @default(uuid()) @db.Uuid
+  sourceId   String   @map("source_id") @db.Uuid
+  status     String   @default("running")
+  dryRun     Boolean  @default(false) @map("dry_run")
+  stats      Json?
+  error      String?
+  startedAt  DateTime @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([sourceId, startedAt])
+  @@map("source_runs")
+}
+
+model RawRecord {
+  id          String   @id @default(uuid()) @db.Uuid
+  sourceId    String   @map("source_id") @db.Uuid
+  externalId  String   @map("external_id")
+  payload     Json
+  httpStatus  Int?     @map("http_status")
+  contentHash String   @map("content_hash")
+  runId       String?  @map("run_id") @db.Uuid
+  fetchedAt   DateTime @default(now()) @map("fetched_at")
+
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, externalId])
+  @@index([fetchedAt])
+  @@map("raw_records")
 }
 
 model Job {
@@ -237,6 +281,7 @@ model Job {
   lastCheckedAt        DateTime?        @map("last_checked_at")
   status               JobStatus        @default(active)
   qualityScore         Decimal          @default(0.7) @map("quality_score") @db.Decimal(4, 3)
+  contentHash          String?          @map("content_hash")
   dataOrigin           String           @default("live") @map("data_origin")
   createdAt            DateTime         @default(now()) @map("created_at")
   updatedAt            DateTime         @updatedAt @map("updated_at")
@@ -247,6 +292,7 @@ model Job {
   applications Application[]
 
   @@index([status, publishedAt])
+  @@index([contentHash])
   @@map("jobs")
 }
 
