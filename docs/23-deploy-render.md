@@ -1,6 +1,62 @@
 # Деплой на Render
 
-Дата: 4 декабря 2026.
+Дата: 4 декабря 2026. Статус: **развёрнуто**.
+
+- Сервис: https://stopki.onrender.com
+- Render service id: `srv-dc9fgfnlot8c73c6lrlg`, план free, регион Frankfurt
+- Репозиторий: https://github.com/ShabanovAn/stopki (ветка `master`)
+- База: Render Postgres `stopki-db`, подключение по Internal URL
+
+## Что проверено на живом сервисе
+
+| Проверка | Результат |
+| --- | --- |
+| `GET /api/health/live` | `200 {"status":"ok"}` |
+| `GET /api/health/ready` | `200`, БД `ok`, Redis `skipped` |
+| `GET /` и SPA-роуты | `200 text/html` |
+| `POST /api/v1/auth/dev-login` | `404` (production) |
+| Вход по реальному `initData` | `200`, пользователь создан |
+| Лента | живые вакансии Trudvsem, % соответствия |
+| Trudvsem ingest | 50 создано, 0 ошибок |
+| AI (DeepSeek) | письмо 926 символов, `deepseek-flash` |
+
+## Сборка, которая работает
+
+```
+build: corepack enable && pnpm install --frozen-lockfile
+       && pnpm --filter @stopki/api db:generate && pnpm build
+start: pnpm --filter @stopki/api db:deploy && node apps/api/dist/main.js
+```
+
+`db:generate` обязателен: без него `@prisma/client` не сгенерирован и сборка API падает.
+`packageManager` в корневом `package.json` фиксирует pnpm для corepack.
+
+## Переменные Render
+
+`APP_ENV=production`, `DEMO_MODE=false`, `HH_FIXTURES=false`, `NODE_VERSION=24`,
+`SERVE_WEB=true`, `WEB_DIST=apps/web/dist`, `REDIS_URL=` (пусто),
+`AI_PROVIDER=openai`, `AI_BASE_URL=https://api.deepseek.com/v1`,
+`AI_MODEL=deepseek-flash`, `AI_MAX_OUTPUT_TOKENS=8000`, `AI_TIMEOUT_MS=120000`,
+`DATABASE_URL`, `TELEGRAM_BOT_TOKEN`, `JWT_SECRET`, `ADMIN_API_TOKEN`, `CORS_ORIGINS=https://stopki.onrender.com`.
+
+## Вход в Mini App
+
+BotFather: `/mybots` → `stopki_job_bot` → **Bot Settings → Menu Button → Configure menu button** →
+URL `https://stopki.onrender.com/`, текст «Найти работу». После этого у бота появится
+Main Mini App и ссылка `t.me/stopki_job_bot/app`.
+
+Через Bot API `setChatMenuButton` кнопка не закрепилась: бот отвечает
+`has_main_web_app: false`, пока Mini App не настроен в BotFather.
+
+## Ограничения текущего стенда
+
+- Free web-сервис засыпает без трафика: первый запрос после простоя до минуты.
+- Free Postgres живёт 30 дней; затем нужен платный план или внешняя база.
+- Redis не подключён: лимиты fail-open, очередь сбора отключена.
+- Токен бота и ключ DeepSeek засвечены в переписке — перед публичным запуском перевыпустить.
+- Только Trudvsem; Telegram- и SuperJob-коннекторы ещё не реализованы.
+- Модерация работает через API, админ-панели нет.
+
 
 ## Что готово
 
