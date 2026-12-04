@@ -1,0 +1,53 @@
+import { z } from 'zod';
+
+export const APP_VERSION = '0.1.0';
+
+const rawEnvSchema = z.object({
+  APP_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  DATABASE_URL: z.url({ message: 'DATABASE_URL должен быть валидным URL' }),
+  REDIS_URL: z.url({ message: 'REDIS_URL должен быть валидным URL' }),
+  TELEGRAM_BOT_TOKEN: z.string().min(20, 'Слишком короткий bot token').optional(),
+  DEV_AUTH_SECRET: z.string().min(16, 'DEV_AUTH_SECRET минимум 16 символов').optional(),
+  CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+});
+
+export type Env = z.infer<typeof rawEnvSchema> & {
+  corsOrigins: string[];
+  isProduction: boolean;
+  isDevelopment: boolean;
+};
+
+/**
+ * Разбирает и валидирует переменные окружения.
+ * Бросает понятную ошибку — приложение не стартует с небезопасной конфигурацией.
+ */
+export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const parsed = rawEnvSchema.safeParse(source);
+
+  if (!parsed.success) {
+    const details = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+    throw new Error(`Некорректные переменные окружения:\n${details.join('\n')}`);
+  }
+
+  const env = parsed.data;
+  const isProduction = env.APP_ENV === 'production';
+
+  if (isProduction && !env.TELEGRAM_BOT_TOKEN) {
+    throw new Error('APP_ENV=production требует TELEGRAM_BOT_TOKEN');
+  }
+
+  if (isProduction && env.DEV_AUTH_SECRET) {
+    throw new Error('DEV_AUTH_SECRET запрещён в production');
+  }
+
+  return {
+    ...env,
+    corsOrigins: env.CORS_ORIGINS.split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+    isProduction,
+    isDevelopment: env.APP_ENV === 'development',
+  };
+}

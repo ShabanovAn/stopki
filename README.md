@@ -1,0 +1,108 @@
+# Стопки
+
+Telegram Mini App для поиска работы: лента вакансий со свайпами, агрегация из разрешённых источников, публикации работодателей, AI-помощник.
+
+Репозиторий создан по PRD/ТЗ «STOPKI_PRD_TZ_full.docx» (версия 1.0, 4 декабря 2026).
+
+## Статус
+
+| Направление | Состояние |
+| --- | --- |
+| Архитектурные документы | готово (`docs/`) |
+| Каркас репозитория, Docker, CI | готово (S0) |
+| Telegram-авторизация | следующий шаг (S1) |
+| Вертикальный срез MVP (лента, свайпы, избранное) | запланировано (S2–S6) |
+| UI Emerald Noir | оболочка готова, экраны — по мере срезов |
+
+## Требования
+
+- **Node.js 24 LTS** (проверено на 24.23.0). На Node 20 проект не запустится: Vite 8 и Prisma 7 требуют 20.19+.
+- pnpm 10+ (проверено на 12.23.0).
+- Docker Desktop с Docker Compose v2.
+
+Если Node 24 ещё не установлен: `winget install OpenJS.NodeJS.LTS` или [nodejs.org](https://nodejs.org). Версия зафиксирована в `.nvmrc`.
+
+### Если Docker Hub недоступен
+
+Из некоторых сетей `docker pull` к Docker Hub падает с TLS/EOF. Образы Postgres и Redis можно взять через публичное зеркало:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/pull-images.ps1
+```
+
+Скрипт тянет `mirror.gcr.io/library/postgres:16-alpine` и `redis:7-alpine`, затем перетегирует их под имена из compose. MinIO (профиль `files`) в зеркале отсутствует — он понадобится позже, для загрузки резюме.
+
+## Быстрый старт
+
+```bash
+pnpm install
+cp apps/api/.env.example apps/api/.env
+
+docker compose -f infra/docker-compose.yml up -d   # postgres, redis, minio
+pnpm db:migrate                                    # схема Prisma
+pnpm db:seed                                       # тарифы free/pro
+
+pnpm dev                                           # API :3000, web :5173
+```
+
+Проверка:
+
+```bash
+curl http://127.0.0.1:3000/api/health/ready
+```
+
+Порты инфраструктуры выбраны нестандартными (55432, 56379, 59000), чтобы не конфликтовать с локальными Postgres/Redis других проектов.
+
+Полный стек в контейнерах:
+
+```bash
+docker compose -f infra/docker-compose.yml --profile app up --build
+```
+
+## Как выглядит сейчас
+
+![Оболочка «Стопки»](docs/assets/s0-feed.png)
+
+## Структура
+
+```
+apps/api          NestJS: HTTP API, модули домена, Prisma
+apps/web          React + Vite: Telegram Mini App
+packages/shared   zod-схемы, типы API, дизайн-токены
+data              сиды источников и демо-данные
+docs              архитектура, данные, угрозы, план
+infra             docker compose, Dockerfile, nginx
+```
+
+## Документация
+
+1. [Решения и допущения](docs/00-decisions.md)
+2. [Архитектура](docs/01-architecture.md)
+3. [Модель данных и ERD](docs/02-data-model.md)
+4. [Платформа источников](docs/03-source-platform.md)
+5. [Модель угроз](docs/04-threat-model.md)
+6. [План реализации](docs/05-roadmap.md)
+7. [Открытые вопросы](docs/06-open-questions.md)
+8. [UX-спецификация](docs/07-ux-spec.md)
+9. [Отчёт S0](docs/08-s0-report.md)
+
+## Команды
+
+| Команда | Что делает |
+| --- | --- |
+| `pnpm dev` | shared (watch) + API + web параллельно |
+| `pnpm build` | сборка всех пакетов |
+| `pnpm test` | unit-тесты (vitest) |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | `tsc --noEmit` по пакетам |
+| `pnpm db:migrate` | миграции Prisma |
+| `pnpm db:seed` | сиды (тарифы) |
+| `pnpm infra:up` / `infra:down` | инфраструктура в Docker |
+
+## Принципы
+
+- Сначала надёжный сценарий и качественный поток вакансий, затем масштаб и AI (§24 ТЗ).
+- Данные источника не перезаписываются; у каждого факта есть происхождение.
+- Отклик не считается отправленным без подтверждения.
+- Свайп ускоряет, но никогда не является единственным способом действия.
+- 100 000+ — предел архитектуры реестра, а не число работающих парсеров.

@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 12 блокирует postinstall-скрипты по умолчанию.
+# Разрешены только пакеты, которым сборка действительно нужна.
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  '@tailwindcss/oxide': true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true

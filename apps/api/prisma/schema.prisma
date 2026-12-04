@@ -1,0 +1,113 @@
+// Схема Prisma. На этапе S0 — только identity и entitlements.
+// Таблицы каталога вакансий и источников добавляются в S8 по docs/02-data-model.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  job_seeker
+  employer
+  moderator
+  admin
+  sysadmin
+}
+
+enum UserStatus {
+  active
+  blocked
+  deleted
+}
+
+enum PlanCode {
+  free
+  pro
+}
+
+model User {
+  id                   String   @id @default(uuid()) @db.Uuid
+  telegramUserId       BigInt?  @unique @map("telegram_user_id")
+  username             String?
+  firstName            String?  @map("first_name")
+  lastName             String?  @map("last_name")
+  languageCode         String   @default("ru") @map("language_code")
+  status               UserStatus @default(active)
+  onboardingCompletedAt DateTime? @map("onboarding_completed_at")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  roles        UserRoleAssignment[]
+  sessions     AuthSession[]
+  entitlement  UserEntitlement?
+
+  @@map("users")
+}
+
+model UserRoleAssignment {
+  userId String   @map("user_id") @db.Uuid
+  role   UserRole
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@map("user_roles")
+}
+
+model AuthSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  rotatedFrom      String?   @map("rotated_from") @db.Uuid
+  userAgentHash    String?   @map("user_agent_hash")
+  ipHash           String?   @map("ip_hash")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  lastUsedAt       DateTime  @default(now()) @map("last_used_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("auth_sessions")
+}
+
+model TelegramAuthEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  telegramUserId BigInt   @map("telegram_user_id")
+  authDate       DateTime @map("auth_date")
+  replayKey      String   @unique @map("replay_key")
+  receivedAt     DateTime @default(now()) @map("received_at")
+  ipHash         String?  @map("ip_hash")
+
+  @@index([receivedAt])
+  @@map("telegram_auth_events")
+}
+
+model Plan {
+  code        PlanCode @id
+  name        String
+  limits      Json
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  entitlements UserEntitlement[]
+
+  @@map("plans")
+}
+
+model UserEntitlement {
+  userId     String    @id @map("user_id") @db.Uuid
+  planCode   PlanCode  @default(free) @map("plan_code")
+  source     String    @default("default")
+  validUntil DateTime? @map("valid_until")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan Plan @relation(fields: [planCode], references: [code])
+
+  @@map("user_entitlements")
+}
