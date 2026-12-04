@@ -10,9 +10,9 @@ Telegram Mini App для поиска работы: лента вакансий 
 | --- | --- |
 | Архитектурные документы | готово (`docs/`) |
 | Каркас репозитория, Docker, CI | готово (S0) |
-| Telegram-авторизация | следующий шаг (S1) |
+| Telegram-авторизация | готово в dev-режиме (S1); реальный бот — за владельцем |
 | Вертикальный срез MVP (лента, свайпы, избранное) | запланировано (S2–S6) |
-| UI Emerald Noir | оболочка готова, экраны — по мере срезов |
+| UI Emerald Noir | оболочка и экраны входа готовы, лента — по мере срезов |
 
 ## Требования
 
@@ -63,6 +63,25 @@ docker compose -f infra/docker-compose.yml --profile app up --build
 
 ![Оболочка «Стопки»](docs/assets/s0-feed.png)
 
+## Вход
+
+- **В Telegram** — приложение читает `initData` и отправляет его на `POST /api/v1/auth/telegram`; подпись проверяется на сервере. Нужен `TELEGRAM_BOT_TOKEN` в `apps/api/.env` и HTTPS-адрес Mini App (для локальной проверки — туннель cloudflared/ngrok).
+- **В браузере** — скопируйте `apps/web/.env.example` в `apps/web/.env.development.local`, поднимите API и web, откройте `http://localhost:5173`. Вход пойдёт через `POST /api/v1/auth/dev-login` с секретом `DEV_AUTH_SECRET` (только development/test).
+- **Без конфигурации** — приложение показывает экран «Откройте приложение в Telegram», в сеть не ходит.
+
+Access-токен живёт 15 минут и хранится только в памяти, refresh — 30 дней с ротацией. Повторное использование отозванного refresh отзывает все сессии пользователя.
+
+## API
+
+| Метод | Путь | Назначение |
+| --- | --- | --- |
+| GET | `/api/health/live`, `/api/health/ready` | проверка процесса и зависимостей |
+| POST | `/api/v1/auth/telegram` | вход по Telegram initData |
+| POST | `/api/v1/auth/refresh` | ротация сессии |
+| POST | `/api/v1/auth/logout` | выход |
+| POST | `/api/v1/auth/dev-login` | вход без Telegram (dev/test) |
+| GET | `/api/v1/me` | профиль и состояние онбординга |
+
 ## Структура
 
 ```
@@ -85,6 +104,7 @@ infra             docker compose, Dockerfile, nginx
 7. [Открытые вопросы](docs/06-open-questions.md)
 8. [UX-спецификация](docs/07-ux-spec.md)
 9. [Отчёт S0](docs/08-s0-report.md)
+10. [Отчёт S1](docs/09-s1-report.md)
 
 ## Команды
 

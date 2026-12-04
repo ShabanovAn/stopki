@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { AppShell } from './AppShell';
 import { FeedPage } from './pages/FeedPage';
+import { AuthErrorScreen } from './screens/AuthErrorScreen';
+import { SplashScreen } from './screens/SplashScreen';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,16 +16,34 @@ const queryClient = new QueryClient({
   },
 });
 
+function AppRoutes() {
+  const { state, retry } = useAuth();
+
+  if (state.status === 'loading') {
+    return <SplashScreen />;
+  }
+
+  if (state.status === 'error') {
+    return <AuthErrorScreen code={state.code} message={state.message} onRetry={retry} />;
+  }
+
+  return (
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<FeedPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Routes>
-          <Route element={<AppShell />}>
-            <Route index element={<FeedPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   );

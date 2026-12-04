@@ -85,7 +85,7 @@
 
 Отклонения: 401 с кодом `AUTH_INVALID_SIGNATURE` / `AUTH_EXPIRED` / `AUTH_REPLAY`. Логи — без `initData` целиком (только `replay_key` и `user.id`).
 
-**Dev-режим.** Подпись подделывается только при `APP_ENV=development` и `DEV_AUTH_SECRET`, отдельным кодом, помеченным в логах `auth_mode=dev`. В production эта ветка недостижима (проверка конфигурации при старте: `NODE_ENV=production && DEV_AUTH_SECRET` → отказ старта).
+**Dev-режим.** Вход без Telegram — только `POST /api/v1/auth/dev-login` при `APP_ENV=development|test` и заголовке `X-Dev-Secret`, который сравнивается с `DEV_AUTH_SECRET` в постоянное время (сравниваются sha256-хеши, чтобы не утекала длина). В production маршрут отвечает 404, а старт приложения с `DEV_AUTH_SECRET` невозможен (проверка конфигурации). Все dev-входы попадают в лог с `auth_mode=dev`.
 
 ## 5. IDOR: матрица доступа
 

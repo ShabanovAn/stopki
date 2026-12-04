@@ -1,8 +1,13 @@
 import { Outlet } from 'react-router-dom';
+import { useAuth } from '../features/auth/AuthProvider';
 import { Icon } from '../shared/ui/Icon';
 import { TabBar } from './TabBar';
 
 export function AppShell() {
+  const { state } = useAuth();
+  const user = state.status === 'authenticated' ? state.user : null;
+  const initial = user?.firstName?.trim().charAt(0).toUpperCase() ?? '?';
+
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-bg">
       <div
@@ -21,13 +26,19 @@ export function AppShell() {
           </div>
         </div>
 
-        <button
-          type="button"
-          disabled
-          className="rounded-full border border-gold/35 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-gold/90"
-        >
-          PRO
-        </button>
+        <div className="flex items-center gap-2">
+          {user?.plan === 'pro' && (
+            <span className="rounded-full border border-gold/35 px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] text-gold/90">
+              PRO
+            </span>
+          )}
+          <span
+            title={user ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() : 'Гость'}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-surface-2 text-[13px] font-semibold text-emerald-light"
+          >
+            {initial}
+          </span>
+        </div>
       </header>
 
       <main className="relative z-10 flex flex-1 flex-col px-4 pb-[calc(env(safe-area-inset-bottom)+92px)]">

@@ -4,6 +4,8 @@ import { parseEnv } from './env';
 const base = {
   DATABASE_URL: 'postgresql://stopki:stopki@127.0.0.1:55432/stopki',
   REDIS_URL: 'redis://127.0.0.1:56379',
+  JWT_SECRET: 'test-jwt-secret-with-at-least-32-symbols!',
+  TELEGRAM_BOT_TOKEN: '123456789:AAHtest_token_for_unit_tests_only_1234567',
 };
 
 describe('parseEnv', () => {
@@ -23,8 +25,18 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...base, REDIS_URL: 'не-url' })).toThrow(/REDIS_URL/);
   });
 
+  it('требует JWT_SECRET', () => {
+    const { JWT_SECRET: _secret, ...withoutSecret } = base;
+    expect(() => parseEnv(withoutSecret)).toThrow(/JWT_SECRET/);
+  });
+
+  it('требует достаточно длинный JWT_SECRET', () => {
+    expect(() => parseEnv({ ...base, JWT_SECRET: 'short' })).toThrow(/JWT_SECRET/);
+  });
+
   it('требует bot token в production', () => {
-    expect(() => parseEnv({ ...base, APP_ENV: 'production' })).toThrow(/TELEGRAM_BOT_TOKEN/);
+    const { TELEGRAM_BOT_TOKEN: _token, ...withoutToken } = base;
+    expect(() => parseEnv({ ...withoutToken, APP_ENV: 'production' })).toThrow(/TELEGRAM_BOT_TOKEN/);
   });
 
   it('запрещает DEV_AUTH_SECRET в production', () => {
@@ -32,7 +44,6 @@ describe('parseEnv', () => {
       parseEnv({
         ...base,
         APP_ENV: 'production',
-        TELEGRAM_BOT_TOKEN: '123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
         DEV_AUTH_SECRET: 'development-secret-value',
       }),
     ).toThrow(/DEV_AUTH_SECRET/);

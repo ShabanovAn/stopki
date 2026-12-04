@@ -81,6 +81,7 @@ services:
       DATABASE_URL: postgresql://stopki:stopki@postgres:5432/stopki?schema=public
       REDIS_URL: redis://redis:6379
       CORS_ORIGINS: http://localhost:5173
+      JWT_SECRET: local-compose-jwt-secret-32-symbols-minimum
       DEV_AUTH_SECRET: local-development-secret
     ports:
       - '3000:3000'
@@ -101,6 +102,7 @@ services:
       APP_ENV: development
       DATABASE_URL: postgresql://stopki:stopki@postgres:5432/stopki?schema=public
       REDIS_URL: redis://redis:6379
+      JWT_SECRET: local-compose-jwt-secret-32-symbols-minimum
       DEV_AUTH_SECRET: local-development-secret
     depends_on:
       postgres:

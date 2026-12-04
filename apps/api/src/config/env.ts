@@ -9,6 +9,10 @@ const rawEnvSchema = z.object({
   REDIS_URL: z.url({ message: 'REDIS_URL должен быть валидным URL' }),
   TELEGRAM_BOT_TOKEN: z.string().min(20, 'Слишком короткий bot token').optional(),
   DEV_AUTH_SECRET: z.string().min(16, 'DEV_AUTH_SECRET минимум 16 символов').optional(),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET минимум 32 символа'),
+  ACCESS_TTL_SEC: z.coerce.number().int().min(60).max(86_400).default(900),
+  REFRESH_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  INITDATA_MAX_AGE_SEC: z.coerce.number().int().min(60).max(86_400).default(3600),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
@@ -17,6 +21,7 @@ export type Env = z.infer<typeof rawEnvSchema> & {
   corsOrigins: string[];
   isProduction: boolean;
   isDevelopment: boolean;
+  isTest: boolean;
 };
 
 /**
@@ -49,5 +54,6 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
       .filter(Boolean),
     isProduction,
     isDevelopment: env.APP_ENV === 'development',
+    isTest: env.APP_ENV === 'test',
   };
 }

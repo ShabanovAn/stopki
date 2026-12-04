@@ -1,21 +1,32 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { clearSession } from '../shared/lib/token-storage';
 
 describe('App', () => {
-  it('показывает бренд и таб-бар', () => {
-    render(<App />);
-
-    expect(screen.getByText('Стопки')).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Основная навигация' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Стопка/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Избранное/ })).toBeInTheDocument();
+  beforeEach(() => {
+    localStorage.clear();
+    clearSession();
+    vi.unstubAllGlobals();
   });
 
-  it('открывает экран стопки с демо-состоянием', () => {
+  it('вне Telegram показывает экран входа, а не ленту', async () => {
     render(<App />);
 
-    expect(screen.getByText('Персональная подборка')).toBeInTheDocument();
-    expect(screen.getByText('Каркас интерфейса')).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Откройте приложение в Telegram/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Стопки')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Основная навигация' })).not.toBeInTheDocument();
+  });
+
+  it('не ходит в сеть, если нет ни сессии, ни initData', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    await screen.findByText(/Откройте приложение в Telegram/i);
+
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
