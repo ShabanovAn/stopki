@@ -49,3 +49,25 @@ export const recordSignalsSchema = z.object({
 });
 
 export type RecordSignalsInput = z.infer<typeof recordSignalsSchema>;
+
+/** Избранное: карточка вакансии + личная заметка и дата сохранения. */
+export const favoriteItemSchema = jobCardSchema.extend({
+  note: z.string().nullable(),
+  savedAt: z.string(),
+});
+
+export type FavoriteItem = z.infer<typeof favoriteItemSchema>;
+
+export const favoritesResponseSchema = z.object({
+  items: z.array(favoriteItemSchema),
+  total: z.number().int(),
+  nextCursor: z.string().nullable(),
+});
+
+export type FavoritesResponse = z.infer<typeof favoritesResponseSchema>;
+
+export const favoriteNoteSchema = z.object({
+  note: z.string().max(500, 'Заметка не длиннее 500 символов').nullable(),
+});
+
+export type FavoriteNoteInput = z.infer<typeof favoriteNoteSchema>;

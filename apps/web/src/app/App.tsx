@@ -1,7 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { AppShell } from './AppShell';
+import { FavoritesPage } from './pages/FavoritesPage';
 import { FeedPage } from './pages/FeedPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { SearchPage } from './pages/SearchPage';
@@ -38,6 +39,7 @@ function AppRoutes() {
       <Route element={<AppShell />}>
         <Route index element={<FeedPage />} />
         <Route path="search" element={<SearchPage />} />
+        <Route path="favorites" element={<FavoritesPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
@@ -55,3 +57,4 @@ export function App() {
     </QueryClientProvider>
   );
 }
+

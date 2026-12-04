@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
 import { AppConfigModule } from './config/config.module';
+import { FavoritesModule } from './favorites/favorites.module';
 import { FeedModule } from './feed/feed.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -18,6 +19,7 @@ import { SearchModule } from './search/search.module';
     ProfilesModule,
     FeedModule,
     SearchModule,
+    FavoritesModule,
   ],
 })
 export class AppModule {}
