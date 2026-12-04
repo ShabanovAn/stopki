@@ -2,6 +2,7 @@
   "name": "stopki",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.23.0",
   "description": "Стопки — Telegram Mini App для поиска работы",
   "engines": {
     "node": ">=24.0.0",
