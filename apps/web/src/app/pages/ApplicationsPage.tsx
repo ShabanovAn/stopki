@@ -2,8 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import type { ApplicationsResponse } from '@stopki/shared';
 import { apiRequest } from '../../shared/lib/api-client';
-import { FeatureError, FeatureSkeleton } from '../../features/feed/FeedState';
-import { Icon } from '../../shared/ui/Icon';
+import { Button, EmptyState, ErrorState, Icon, SkeletonCard } from '../../shared/ui';
 
 const STATUS_LABEL: Record<string, string> = {
   draft: 'Черновик',
@@ -43,23 +42,21 @@ export function ApplicationsPage() {
         Отклики · {query.data?.total ?? 0}
       </div>
 
-      {query.isPending && <FeatureSkeleton />}
+      {query.isPending && <SkeletonCard />}
 
-      {query.isError && <FeatureError onRetry={() => void query.refetch()} />}
+      {query.isError && <ErrorState onRetry={() => void query.refetch()} />}
 
       {!query.isPending && !query.isError && items.length === 0 && (
-        <div className="rounded-[20px] border border-dashed border-emerald/25 bg-surface-1 p-6 text-center">
-          <p className="text-sm font-medium">Откликов пока нет</p>
-          <p className="mt-1 text-[12px] leading-snug text-ink-muted">
-            Здесь появятся ваши отклики и их статусы — внутренние и переходы на первоисточник
-          </p>
-          <Link
-            to="/"
-            className="mt-4 inline-block rounded-xl bg-emerald px-5 py-2.5 text-sm font-semibold text-bg"
-          >
-            Перейти в стопку
-          </Link>
-        </div>
+        <EmptyState
+          icon="inbox"
+          title="Откликов пока нет"
+          description="Здесь появятся ваши отклики и их статусы — внутренние и переходы на первоисточник"
+          action={
+            <Link to="/">
+              <Button size="m">Перейти в стопку</Button>
+            </Link>
+          }
+        />
       )}
 
       <div className="space-y-2.5">

@@ -35,12 +35,12 @@ try {
   await page.getByText(/Найдено:/).waitFor({ timeout: 20_000 });
 
   const countBefore = await page.getByText(/Найдено:/).textContent();
-  const titlesBefore = await page.locator('article h2').allTextContents();
+  const titlesBefore = await page.locator('h2').allTextContents();
   console.log(`поиск: ${countBefore}; первые: ${titlesBefore.slice(0, 3).join(' | ')}`);
   await page.screenshot({ path: searchShot });
 
   await page.getByRole('button', { name: 'Фильтры' }).click();
-  await page.getByRole('dialog', { name: 'Фильтры поиска' }).waitFor();
+  await page.getByRole('dialog', { name: 'Фильтры' }).waitFor();
   await page.getByRole('button', { name: 'Удалённо' }).click();
   await page.screenshot({ path: filtersShot });
   await page.getByRole('button', { name: 'Показать' }).click();
@@ -55,7 +55,7 @@ try {
 
   await page.getByRole('button', { name: 'По зарплате' }).click();
   await page.waitForTimeout(400);
-  const firstAfterSort = await page.locator('article h2').first().textContent();
+  const firstAfterSort = await page.locator('h2').first().textContent();
   console.log(`после сортировки по зарплате первая: ${firstAfterSort}`);
 
   console.log(`скриншоты: ${searchShot}, ${filtersShot}`);
@@ -70,4 +70,5 @@ if (errors.length > 0) {
   }
   process.exitCode = 1;
 }
+
 

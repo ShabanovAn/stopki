@@ -11,6 +11,7 @@ export type IconName =
   | 'lock'
   | 'x'
   | 'check'
+  | 'wifi-off'
   | 'chevron-right';
 
 interface IconProps extends Omit<ComponentProps<'svg'>, 'children'> {
@@ -61,6 +62,14 @@ const paths: Record<IconName, ReactNode> = {
   ),
   x: <path d="M6 6 18 18M18 6 6 18" />,
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
+  'wifi-off': (
+    <>
+      <path d="m3 3 18 18" />
+      <path d="M5.5 10.5a11 11 0 0 1 13 0" />
+      <path d="M9 14a5 5 0 0 1 6 0" />
+      <path d="M12 18h.01" />
+    </>
+  ),
   'chevron-right': <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />,
 };
 

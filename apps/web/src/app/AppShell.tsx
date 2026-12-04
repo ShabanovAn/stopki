@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthProvider';
-import { Icon } from '../shared/ui/Icon';
+import { Icon, OfflineBanner } from '../shared/ui';
 import { TabBar } from './TabBar';
 
 export function AppShell() {
@@ -40,6 +40,8 @@ export function AppShell() {
           </span>
         </div>
       </header>
+
+      <OfflineBanner />
 
       <main className="relative z-10 flex flex-1 flex-col px-4 pb-[calc(env(safe-area-inset-bottom)+92px)]">
         <Outlet />

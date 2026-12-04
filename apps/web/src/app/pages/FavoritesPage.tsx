@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { FavoriteItem } from '@stopki/shared';
-import { FeatureError, FeatureSkeleton } from '../../features/feed/FeedState';
+import { Button, EmptyState, ErrorState, Icon, SkeletonCard } from '../../shared/ui';
 import { FavoriteCard } from '../../features/favorites/FavoriteCard';
 import { useFavoriteActions, useFavorites } from '../../features/favorites/useFavorites';
-import { Icon } from '../../shared/ui/Icon';
 
 const UNDO_WINDOW_MS = 4000;
 
@@ -58,23 +57,21 @@ export function FavoritesPage() {
         Избранное · {total}
       </div>
 
-      {favorites.isPending && <FeatureSkeleton />}
+      {favorites.isPending && <SkeletonCard />}
 
-      {favorites.isError && <FeatureError onRetry={() => void favorites.refetch()} />}
+      {favorites.isError && <ErrorState onRetry={() => void favorites.refetch()} />}
 
       {!favorites.isPending && !favorites.isError && items.length === 0 && (
-        <div className="rounded-[20px] border border-dashed border-emerald/25 bg-surface-1 p-6 text-center">
-          <p className="text-sm font-medium">Здесь пока пусто</p>
-          <p className="mt-1 text-[12px] leading-snug text-ink-muted">
-            Свайпните вакансию вправо в стопке — она появится здесь вместе с заметками
-          </p>
-          <Link
-            to="/"
-            className="mt-4 inline-block rounded-xl bg-emerald px-5 py-2.5 text-sm font-semibold text-bg"
-          >
-            Перейти в стопку
-          </Link>
-        </div>
+        <EmptyState
+          icon="heart"
+          title="Здесь пока пусто"
+          description="Свайпните вакансию вправо в стопке — она появится здесь вместе с заметками"
+          action={
+            <Link to="/">
+              <Button size="m">Перейти в стопку</Button>
+            </Link>
+          }
+        />
       )}
 
       <div className="space-y-4">

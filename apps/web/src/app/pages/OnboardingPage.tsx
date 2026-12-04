@@ -1,8 +1,8 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { currencies, type Currency, type OnboardingInput, type WorkMode } from '@stopki/shared';
 import { useSaveOnboarding } from '../../features/onboarding/useOnboarding';
 import { ApiError } from '../../shared/lib/api-client';
-import { Icon } from '../../shared/ui/Icon';
+import { Button, Icon } from '../../shared/ui';
 
 const TITLE_SUGGESTIONS = [
   'Frontend Developer',
@@ -276,22 +276,18 @@ export function OnboardingPage({ onDone }: { onDone: () => Promise<void> }) {
 
       <footer className="mt-6 flex items-center gap-3">
         {step > 0 && (
-          <button
-            type="button"
-            onClick={() => setStep((value) => value - 1)}
-            className="rounded-xl border border-white/10 px-4 py-3 text-sm text-ink-muted"
-          >
+          <Button variant="ghost" size="m" onClick={() => setStep((value) => value - 1)}>
             Назад
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          disabled={!canGoNext || save.isPending}
+        <Button
+          className="flex-1"
+          disabled={!canGoNext}
+          loading={save.isPending}
           onClick={() => (step < 2 ? setStep((value) => value + 1) : submit())}
-          className="flex-1 rounded-xl bg-emerald px-5 py-3.5 text-sm font-semibold text-bg transition-transform active:scale-[0.99] disabled:opacity-40"
         >
           {save.isPending ? 'Сохраняем…' : step < 2 ? 'Далее' : 'Показать подборку'}
-        </button>
+        </Button>
       </footer>
     </div>
   );

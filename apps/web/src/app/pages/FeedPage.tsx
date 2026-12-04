@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DecisiveSignal } from '@stopki/shared';
 import { hapticImpact } from '../../shared/lib/telegram';
-import { Icon } from '../../shared/ui/Icon';
-import { FeatureError, FeatureSkeleton } from '../../features/feed/FeedState';
+import { Button, EmptyState, ErrorState, Icon, SkeletonCard } from '../../shared/ui';
 import { SwipeCard } from '../../features/feed/SwipeCard';
 import { useCardStack } from '../../features/feed/useCardStack';
 import { useFeed } from '../../features/feed/useFeed';
@@ -58,24 +57,27 @@ export function FeedPage() {
         {feed.data ? `Подборка · в стопке ${feed.data.pages[0]?.total ?? 0}` : 'Персональная подборка'}
       </div>
 
-      {!top && feed.isPending && <FeatureSkeleton />}
+      {!top && feed.isPending && (
+        <div className="space-y-3">
+          {[0, 1, 2].map((index) => (
+            <SkeletonCard key={index} />
+          ))}
+        </div>
+      )}
 
-      {!top && feed.isError && <FeatureError onRetry={() => void feed.refetch()} />}
+      {!top && feed.isError && <ErrorState onRetry={() => void feed.refetch()} />}
 
       {!top && feed.isSuccess && !feed.hasNextPage && (
-        <div className="rounded-[20px] border border-dashed border-emerald/25 bg-surface-1 p-6 text-center">
-          <p className="text-sm font-medium">Стопка закончилась</p>
-          <p className="mt-1 text-[12px] leading-snug text-ink-muted">
-            Вы просмотрели все вакансии по текущим предпочтениям. Загляните позже — источники обновляются.
-          </p>
-          <button
-            type="button"
-            onClick={() => void feed.refetch()}
-            className="mt-4 rounded-xl bg-emerald px-5 py-2.5 text-sm font-semibold text-bg"
-          >
-            Проверить снова
-          </button>
-        </div>
+        <EmptyState
+          icon="check"
+          title="Стопка закончилась"
+          description="Вы просмотрели все вакансии по текущим предпочтениям. Загляните позже — источники обновляются."
+          action={
+            <Button size="m" onClick={() => void feed.refetch()}>
+              Проверить снова
+            </Button>
+          }
+        />
       )}
 
       {top && (

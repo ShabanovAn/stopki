@@ -1,4 +1,4 @@
-import { Icon } from '../../shared/ui/Icon';
+import { Button, Icon } from '../../shared/ui';
 
 interface AuthErrorScreenProps {
   code: string;
@@ -22,13 +22,7 @@ export function AuthErrorScreen({ code, message, onRetry }: AuthErrorScreenProps
       </div>
 
       <div className="flex w-full max-w-[280px] flex-col gap-3">
-        <button
-          type="button"
-          onClick={onRetry}
-          className="rounded-xl bg-emerald px-5 py-3 text-sm font-semibold text-bg transition-transform active:scale-[0.98]"
-        >
-          Повторить
-        </button>
+        <Button onClick={onRetry}>Повторить</Button>
 
         {insideTelegram ? (
           <p className="text-[12px] leading-snug text-ink-muted">

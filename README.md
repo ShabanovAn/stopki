@@ -16,8 +16,9 @@ Telegram Mini App для поиска работы: лента вакансий 
 | Поиск с фильтрами и сортировками | готово (S4) |
 | Избранное с заметками | готово (S5) |
 | Детальная вакансия и отклики | готово (S6) |
-| Дизайн-система и состояния | запланировано (S7) |
-| UI Emerald Noir | вход, онбординг, стопка, поиск, избранное, вакансия, отклики |
+| Дизайн-система и состояния | готово (S7) |
+| Источники и конвейер сбора | запланировано (S8) |
+| UI Emerald Noir | единая библиотека компонентов на всех экранах |
 
 ## Требования
 
@@ -78,6 +79,8 @@ docker compose -f infra/docker-compose.yml --profile app up --build
 
 ![Вакансия](docs/assets/s6-job.png)
 
+![Офлайн-состояние](docs/assets/s7-offline.png)
+
 ## Вход
 
 - **В Telegram** — приложение читает `initData` и отправляет его на `POST /api/v1/auth/telegram`; подпись проверяется на сервере. Нужен `TELEGRAM_BOT_TOKEN` в `apps/api/.env` и HTTPS-адрес Mini App (для локальной проверки — туннель cloudflared/ngrok).
@@ -135,6 +138,7 @@ infra             docker compose, Dockerfile, nginx
 13. [Отчёт S4](docs/12-s4-report.md)
 14. [Отчёт S5](docs/13-s5-report.md)
 15. [Отчёт S6](docs/14-s6-report.md)
+16. [Отчёт S7](docs/15-s7-report.md)
 
 ## Команды
 

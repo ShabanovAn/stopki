@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { searchSorts } from '@stopki/shared';
-import { FeatureError, FeatureSkeleton } from '../../features/feed/FeedState';
+import { Button, EmptyState, ErrorState, Icon, SkeletonCard } from '../../shared/ui';
 import { JobCard } from '../../features/feed/JobCard';
 import { FilterSheet } from '../../features/search/FilterSheet';
 import {
@@ -12,7 +12,6 @@ import {
   type SearchState,
 } from '../../features/search/search-params';
 import { useSearch } from '../../features/search/useSearch';
-import { Icon } from '../../shared/ui/Icon';
 
 const SORT_LABELS: Record<(typeof searchSorts)[number], string> = {
   relevance: 'По релевантности',
@@ -174,24 +173,27 @@ export function SearchPage() {
       </div>
 
       <div className="mt-3 space-y-3.5">
-        {search.isPending && <FeatureSkeleton />}
+        {search.isPending && (
+          <>
+            {[0, 1].map((index) => (
+              <SkeletonCard key={index} />
+            ))}
+          </>
+        )}
 
-        {search.isError && <FeatureError onRetry={() => void search.refetch()} />}
+        {search.isError && <ErrorState onRetry={() => void search.refetch()} />}
 
         {!search.isPending && !search.isError && items.length === 0 && (
-          <div className="rounded-[20px] border border-dashed border-emerald/25 bg-surface-1 p-6 text-center">
-            <p className="text-sm font-medium">Ничего не нашлось</p>
-            <p className="mt-1 text-[12px] leading-snug text-ink-muted">
-              Попробуйте другой запрос или снимите часть фильтров
-            </p>
-            <button
-              type="button"
-              onClick={() => applyState(emptySearchState)}
-              className="mt-4 rounded-xl border border-emerald/40 px-5 py-2.5 text-sm text-emerald-light"
-            >
-              Сбросить поиск
-            </button>
-          </div>
+          <EmptyState
+            icon="search"
+            title="Ничего не нашлось"
+            description="Попробуйте другой запрос или снимите часть фильтров"
+            action={
+              <Button variant="secondary" size="m" onClick={() => applyState(emptySearchState)}>
+                Сбросить поиск
+              </Button>
+            }
+          />
         )}
 
         {items.map((job) => (
@@ -200,14 +202,16 @@ export function SearchPage() {
       </div>
 
       {search.hasNextPage && (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="m"
+          fullWidth
+          className="mt-4"
+          loading={search.isFetchingNextPage}
           onClick={() => void search.fetchNextPage()}
-          disabled={search.isFetchingNextPage}
-          className="mt-4 w-full rounded-xl border border-white/10 py-3 text-sm text-ink-muted disabled:opacity-50"
         >
           {search.isFetchingNextPage ? 'Загружаем…' : 'Показать ещё'}
-        </button>
+        </Button>
       )}
 
       <FilterSheet

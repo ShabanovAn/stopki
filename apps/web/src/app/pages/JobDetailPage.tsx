@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../shared/lib/api-client';
 import { openExternalLink, hapticImpact } from '../../shared/lib/telegram';
-import { Icon } from '../../shared/ui/Icon';
+import { Button, EmptyState, Icon } from '../../shared/ui';
 import { useJob, useJobActions } from '../../features/jobs/useJob';
 
 const WORK_MODE_LABEL: Record<string, string> = {
@@ -90,19 +90,18 @@ export function JobDetailPage() {
   if (job.isError || !job.data) {
     const notFound = job.error instanceof ApiError && job.error.status === 404;
     return (
-      <div className="rounded-[20px] border border-white/10 bg-surface-1 p-6 text-center">
-        <p className="text-sm font-medium">{notFound ? 'Вакансия не найдена' : 'Не удалось загрузить вакансию'}</p>
-        <p className="mt-1 text-[12px] text-ink-muted">
-          {notFound ? 'Возможно, её сняли или ссылка устарела' : 'Проверьте соединение и попробуйте снова'}
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="mt-4 rounded-xl bg-emerald px-5 py-2.5 text-sm font-semibold text-bg"
-        >
-          Назад
-        </button>
-      </div>
+      <EmptyState
+        icon={notFound ? 'search' : 'lock'}
+        title={notFound ? 'Вакансия не найдена' : 'Не удалось загрузить вакансию'}
+        description={
+          notFound ? 'Возможно, её сняли или ссылка устарела' : 'Проверьте соединение и попробуйте снова'
+        }
+        action={
+          <Button size="m" onClick={() => navigate(-1)}>
+            Назад
+          </Button>
+        }
+      />
     );
   }
 
@@ -301,57 +300,40 @@ export function JobDetailPage() {
           </button>
 
           {isClosed ? (
-            <button
-              type="button"
-              disabled
-              className="flex-1 rounded-xl bg-white/5 py-3.5 text-sm font-semibold text-ink-muted"
-            >
+            <Button variant="ghost" disabled className="flex-1">
               Вакансия закрыта
-            </button>
+            </Button>
           ) : data.ownerType === 'platform' ? (
-            <button
-              type="button"
-              disabled={applied || busy}
+            <Button
+              className="flex-1"
+              disabled={applied}
+              loading={busy}
               onClick={() => void apply()}
-              className="flex-1 rounded-xl bg-emerald py-3.5 text-sm font-semibold text-bg disabled:opacity-50"
             >
               {applied ? 'Отклик отправлен' : busy ? 'Отправляем…' : 'Откликнуться'}
-            </button>
+            </Button>
           ) : applied ? (
-            <button
-              type="button"
-              disabled
-              className="flex-1 rounded-xl bg-white/5 py-3.5 text-sm font-semibold text-ink-muted"
-            >
+            <Button variant="ghost" disabled className="flex-1">
               Отклик отправлен (подтверждён вами)
-            </button>
+            </Button>
           ) : redirected ? (
             <div className="flex flex-1 gap-2">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="m"
+                className="flex-1 py-3.5"
                 onClick={() => data.sourceUrl && openExternalLink(data.sourceUrl)}
-                className="flex-1 rounded-xl border border-emerald/40 py-3.5 text-[13px] font-semibold text-emerald-light"
               >
                 Первоисточник
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void confirm()}
-                className="flex-1 rounded-xl bg-emerald py-3.5 text-[13px] font-semibold text-bg disabled:opacity-50"
-              >
+              </Button>
+              <Button className="flex-1" loading={busy} onClick={() => void confirm()}>
                 Отметить отправленным
-              </button>
+              </Button>
             </div>
           ) : (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void apply()}
-              className="flex-1 rounded-xl bg-emerald py-3.5 text-sm font-semibold text-bg disabled:opacity-50"
-            >
+            <Button className="flex-1" loading={busy} onClick={() => void apply()}>
               {busy ? 'Открываем…' : 'Перейти к отклику'}
-            </button>
+            </Button>
           )}
         </div>
       </div>
