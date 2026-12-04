@@ -1,8 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { APP_VERSION } from '../config/env';
-import { CACHE_PROBE, DB_PROBE, type HealthProbe } from './probes';
+import {
+  CACHE_PROBE,
+  DB_PROBE,
+  DisabledDependencyError,
+  type HealthProbe,
+} from './probes';
 
-export type CheckStatus = 'ok' | 'error';
+export type CheckStatus = 'ok' | 'error' | 'skipped';
 
 export interface CheckResult {
   status: CheckStatus;
@@ -42,9 +47,10 @@ export class HealthService {
 
   async ready(): Promise<ReadyResult> {
     const [db, redis] = await Promise.all([this.runCheck(this.db), this.runCheck(this.cache)]);
+    const cacheOk = redis.status === 'ok' || redis.status === 'skipped';
 
     return {
-      status: db.status === 'ok' && redis.status === 'ok' ? 'ok' : 'degraded',
+      status: db.status === 'ok' && cacheOk ? 'ok' : 'degraded',
       version: APP_VERSION,
       checks: { db, redis },
       timestamp: new Date().toISOString(),
@@ -57,6 +63,13 @@ export class HealthService {
       await withTimeout(probe.check(), 2_000);
       return { status: 'ok', latencyMs: Math.round(performance.now() - startedAt) };
     } catch (error) {
+      if (error instanceof DisabledDependencyError) {
+        return {
+          status: 'skipped',
+          latencyMs: Math.round(performance.now() - startedAt),
+          error: error.message,
+        };
+      }
       return {
         status: 'error',
         latencyMs: Math.round(performance.now() - startedAt),

@@ -6,7 +6,10 @@ const rawEnvSchema = z.object({
   APP_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   DATABASE_URL: z.url({ message: 'DATABASE_URL должен быть валидным URL' }),
-  REDIS_URL: z.url({ message: 'REDIS_URL должен быть валидным URL' }),
+  /** Пусто — Redis не используется: rate limit fail-open, очередь отключена, health честно покажет skipped. */
+  REDIS_URL: z.union([z.url(), z.literal('')]).default(''),
+  SERVE_WEB: z.enum(['true', 'false']).default('false'),
+  WEB_DIST: z.string().default('apps/web/dist'),
   TELEGRAM_BOT_TOKEN: z.string().min(20, 'Слишком короткий bot token').optional(),
   DEV_AUTH_SECRET: z.string().min(16, 'DEV_AUTH_SECRET минимум 16 символов').optional(),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET минимум 32 символа'),
@@ -33,6 +36,7 @@ export type Env = z.infer<typeof rawEnvSchema> & {
   isTest: boolean;
   demoMode: boolean;
   useHhFixtures: boolean;
+  serveWeb: boolean;
 };
 
 /**
@@ -85,5 +89,6 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
     isTest: env.APP_ENV === 'test',
     demoMode,
     useHhFixtures: env.HH_FIXTURES === 'true',
+    serveWeb: env.SERVE_WEB === 'true',
   };
 }

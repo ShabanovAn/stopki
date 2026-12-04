@@ -249,6 +249,8 @@ model RawRecord {
   sourceId    String   @map("source_id") @db.Uuid
   externalId  String   @map("external_id")
   payload     Json
+  /// Сырой текст поста/вакансии: из него извлекаются поля и его можно перепроверить.
+  rawText     String?  @map("raw_text")
   httpStatus  Int?     @map("http_status")
   contentHash String   @map("content_hash")
   runId       String?  @map("run_id") @db.Uuid

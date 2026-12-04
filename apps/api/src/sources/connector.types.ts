@@ -5,6 +5,8 @@ export interface RawVacancyRecord {
   url: string;
   publishedAt: Date | null;
   payload: unknown;
+  /** Сырой текст источника: сохраняется для перепроверки и будущего LLM-извлечения. */
+  rawText?: string;
 }
 
 export interface NormalizedVacancy {

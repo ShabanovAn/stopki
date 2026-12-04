@@ -15,12 +15,12 @@
     "slug": "trudvsem",
     "name": "Работа России (Трудвсем)",
     "kind": "api",
-    "status": "draft",
+    "status": "active",
     "url": "https://opendata.trudvsem.ru/api/v1/vacancies",
     "accessBasis": "Открытые данные портала «Работа России»",
     "trustScore": 0.8,
     "owner": "владелец продукта",
-    "notes": "Кандидат W1. Нужно проверить актуальный формат открытых данных.",
+    "notes": "Коннектор S13: открытые данные без ключа, 472 951 вакансия на 4 декабря 2026. Проверен на живом API.",
     "pollingPolicy": { "intervalMinutes": 60, "maxPagesPerRun": 3, "priority": "medium" }
   },
   {

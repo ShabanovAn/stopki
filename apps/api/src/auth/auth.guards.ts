@@ -88,9 +88,13 @@ export class RolesGuard implements CanActivate {
 export class AuthRateLimiter {
   private readonly logger = new Logger(AuthRateLimiter.name);
 
-  constructor(@Inject(REDIS) private readonly redis: Redis) {}
+  constructor(@Inject(REDIS) private readonly redis: Redis | null) {}
 
   async assertAllowed(key: string, limit = 20, windowSec = 300): Promise<void> {
+    if (!this.redis) {
+      return;
+    }
+
     const bucket = Math.floor(Date.now() / (windowSec * 1000));
     const redisKey = `rl:${key}:${bucket}`;
 

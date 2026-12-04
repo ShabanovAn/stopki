@@ -1,0 +1,48 @@
+databases:
+  - name: stopki-db
+    databaseName: stopki
+    user: stopki
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: stopki
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm --filter @stopki/api db:deploy && node apps/api/dist/main.js
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: NODE_VERSION
+        value: 24.23.0
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: 'false'
+      - key: HH_FIXTURES
+        value: 'false'
+      - key: AI_PROVIDER
+        value: disabled
+      - key: SERVE_WEB
+        value: 'true'
+      - key: WEB_DIST
+        value: apps/web/dist
+      # Redis не обязателен: лимиты работают fail-open, health покажет skipped.
+      - key: REDIS_URL
+        value: ''
+      # После создания сервиса заменить на фактический URL Render.
+      - key: CORS_ORIGINS
+        value: https://stopki.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stopki-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_API_TOKEN
+        generateValue: true
+      # Вписать токен бота в панели Render: sync: false не хранит значение в git.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
