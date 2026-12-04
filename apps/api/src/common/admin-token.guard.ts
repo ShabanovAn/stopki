@@ -12,8 +12,8 @@ import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
 
 /**
- * Временный доступ к админ-API источников по токену.
- * Заменяется RBAC-ролью admin вместе с админ-панелью (S9+).
+ * Временный доступ к админ-API по токену (источники, модерация).
+ * Заменяется RBAC-ролью moderator/admin вместе с админ-панелью.
  */
 @Injectable()
 export class AdminTokenGuard implements CanActivate {

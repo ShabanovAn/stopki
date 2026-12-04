@@ -48,6 +48,7 @@ model User {
   jobSignals   UserJobSignal[]
   favorites    Favorite[]
   applications Application[]
+  companyMembers CompanyMember[]
 
   @@map("users")
 }
@@ -261,6 +262,7 @@ model RawRecord {
 model Job {
   id                   String           @id @default(uuid()) @db.Uuid
   ownerType            JobOwnerType     @default(external) @map("owner_type")
+  companyId            String?          @map("company_id") @db.Uuid
   title                String
   titleNormalized      String           @map("title_normalized")
   companyName          String           @map("company_name")
@@ -290,9 +292,12 @@ model Job {
   signals UserJobSignal[]
   favorites Favorite[]
   applications Application[]
+  events JobEvent[]
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
   @@index([status, publishedAt])
   @@index([contentHash])
+  @@index([companyId])
   @@map("jobs")
 }
 
@@ -411,4 +416,63 @@ model ApplicationEvent {
 
   @@index([applicationId, createdAt])
   @@map("application_events")
+}
+
+// ---------------------------------------------------------------------------
+// Кабинет работодателя (S9): компании, участники, история изменений вакансии.
+// Модерация использует статусы вакансии: pending_moderation → active | removed.
+// ---------------------------------------------------------------------------
+
+enum CompanyVerificationStatus {
+  unverified
+  pending
+  verified
+  rejected
+}
+
+model Company {
+  id                 String                    @id @default(uuid()) @db.Uuid
+  name               String
+  slug               String                    @unique
+  description        String?
+  website            String?
+  logoUrl            String?                   @map("logo_url")
+  verificationStatus CompanyVerificationStatus @default(unverified) @map("verification_status")
+  verifiedAt         DateTime?                 @map("verified_at")
+  createdBy          String?                   @map("created_by") @db.Uuid
+  createdAt          DateTime                  @default(now()) @map("created_at")
+  updatedAt          DateTime                  @updatedAt @map("updated_at")
+
+  members CompanyMember[]
+  jobs    Job[]
+
+  @@map("companies")
+}
+
+model CompanyMember {
+  companyId String   @map("company_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  role      String   @default("recruiter")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, userId])
+  @@index([userId])
+  @@map("company_members")
+}
+
+model JobEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  jobId       String   @map("job_id") @db.Uuid
+  type        String
+  payload     Json?
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, createdAt])
+  @@map("job_events")
 }

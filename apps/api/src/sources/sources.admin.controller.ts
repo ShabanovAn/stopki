@@ -1,4 +1,4 @@
-import {
+﻿import {
   Body,
   ConflictException,
   Controller,
@@ -12,7 +12,7 @@ import {
 import { z } from 'zod';
 import { PrismaService } from '../prisma/prisma.module';
 import { parseBody } from '../common/parse-body';
-import { AdminTokenGuard } from './admin-token.guard';
+import { AdminTokenGuard } from '../common/admin-token.guard';
 import { IngestQueue } from './ingest.queue';
 import { IngestService } from './ingest.service';
 
@@ -126,3 +126,4 @@ export class SourcesAdminController {
     return { id: updated.id, status: updated.status };
   }
 }
+

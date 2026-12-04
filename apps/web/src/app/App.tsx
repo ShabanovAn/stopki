@@ -1,12 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { AppShell } from './AppShell';
 import { ApplicationsPage } from './pages/ApplicationsPage';
+import { EmployerJobPage } from './pages/EmployerJobPage';
+import { EmployerPage } from './pages/EmployerPage';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { FeedPage } from './pages/FeedPage';
 import { JobDetailPage } from './pages/JobDetailPage';
 import { OnboardingPage } from './pages/OnboardingPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { SearchPage } from './pages/SearchPage';
 import { AuthErrorScreen } from './screens/AuthErrorScreen';
 import { SplashScreen } from './screens/SplashScreen';
@@ -23,6 +26,7 @@ const queryClient = new QueryClient({
 
 function AppRoutes() {
   const { state, retry, refreshUser } = useAuth();
+  const location = useLocation();
 
   if (state.status === 'loading') {
     return <SplashScreen />;
@@ -32,7 +36,9 @@ function AppRoutes() {
     return <AuthErrorScreen code={state.code} message={state.message} onRetry={retry} />;
   }
 
-  if (!state.user.onboardingCompleted) {
+  // Работодателю не нужно проходить онбординг соискателя, чтобы завести вакансию.
+  const isEmployerArea = location.pathname.startsWith('/employer');
+  if (!state.user.onboardingCompleted && !isEmployerArea) {
     return <OnboardingPage onDone={refreshUser} />;
   }
 
@@ -44,6 +50,9 @@ function AppRoutes() {
         <Route path="favorites" element={<FavoritesPage />} />
         <Route path="applications" element={<ApplicationsPage />} />
         <Route path="jobs/:id" element={<JobDetailPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="employer" element={<EmployerPage />} />
+        <Route path="employer/jobs/:id" element={<EmployerJobPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

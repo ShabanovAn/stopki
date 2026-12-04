@@ -1,6 +1,6 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
 import { RedisModule } from '../redis/redis.module';
-import { AdminTokenGuard } from './admin-token.guard';
+import { AdminTokenGuard } from '../common/admin-token.guard';
 import { HhConnector } from './hh/hh.connector';
 import { IngestQueue } from './ingest.queue';
 import { CONNECTORS, IngestService } from './ingest.service';
@@ -23,3 +23,4 @@ import { SourcesAdminController } from './sources.admin.controller';
   exports: [IngestService],
 })
 export class SourcesModule {}
+

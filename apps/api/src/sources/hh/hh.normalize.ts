@@ -1,6 +1,8 @@
-import { createHash } from 'node:crypto';
 import type { EmploymentType, ExperienceLevel, WorkMode } from '@prisma/client';
+import { computeContentHash } from '../../common/content-hash';
 import type { NormalizedVacancy } from '../connector.types';
+
+export { computeContentHash };
 
 /** Подмножество полей ответа api.hh.ru, которое нам нужно. */
 export interface HhVacancy {
@@ -42,33 +44,6 @@ const EXPERIENCE: Record<string, ExperienceLevel> = {
 };
 
 /** Точный ключ дедупликации: одинаковые вакансии из разных источников дают одинаковый хеш. */
-export function computeContentHash(input: {
-  title: string;
-  companyName: string;
-  city: string | null;
-  salaryMin: number | null;
-  salaryMax: number | null;
-  description: string;
-}): string {
-  const normalize = (value: string): string =>
-    value
-      .toLowerCase()
-      .replace(/\s+/g, ' ')
-      .replace(/[^\p{L}\p{N} ]/gu, '')
-      .trim();
-
-  const payload = [
-    normalize(input.title),
-    normalize(input.companyName),
-    normalize(input.city ?? ''),
-    input.salaryMin ?? '',
-    input.salaryMax ?? '',
-    normalize(input.description).slice(0, 800),
-  ].join('|');
-
-  return createHash('sha256').update(payload).digest('hex');
-}
-
 export function normalizeHhVacancy(vacancy: HhVacancy, fallbackUrl: string): NormalizedVacancy {
   const title = vacancy.name?.trim() || 'Без названия';
   const companyName = vacancy.employer?.name?.trim() || 'Компания не указана';
