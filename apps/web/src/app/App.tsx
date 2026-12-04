@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { AppShell } from './AppShell';
 import { FeedPage } from './pages/FeedPage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { AuthErrorScreen } from './screens/AuthErrorScreen';
 import { SplashScreen } from './screens/SplashScreen';
 
@@ -17,7 +18,7 @@ const queryClient = new QueryClient({
 });
 
 function AppRoutes() {
-  const { state, retry } = useAuth();
+  const { state, retry, refreshUser } = useAuth();
 
   if (state.status === 'loading') {
     return <SplashScreen />;
@@ -25,6 +26,10 @@ function AppRoutes() {
 
   if (state.status === 'error') {
     return <AuthErrorScreen code={state.code} message={state.message} onRetry={retry} />;
+  }
+
+  if (!state.user.onboardingCompleted) {
+    return <OnboardingPage onDone={refreshUser} />;
   }
 
   return (

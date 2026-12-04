@@ -6,6 +6,7 @@ const base = {
   REDIS_URL: 'redis://127.0.0.1:56379',
   JWT_SECRET: 'test-jwt-secret-with-at-least-32-symbols!',
   TELEGRAM_BOT_TOKEN: '123456789:AAHtest_token_for_unit_tests_only_1234567',
+  DEMO_MODE: 'false',
 };
 
 describe('parseEnv', () => {
@@ -47,6 +48,16 @@ describe('parseEnv', () => {
         DEV_AUTH_SECRET: 'development-secret-value',
       }),
     ).toThrow(/DEV_AUTH_SECRET/);
+  });
+
+  it('запрещает DEMO_MODE в production', () => {
+    expect(() =>
+      parseEnv({
+        ...base,
+        APP_ENV: 'production',
+        DEMO_MODE: 'true',
+      }),
+    ).toThrow(/DEMO_MODE/);
   });
 
   it('разбирает список CORS-источников', () => {

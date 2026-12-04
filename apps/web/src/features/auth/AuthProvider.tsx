@@ -13,6 +13,7 @@ export interface AuthContextValue {
   state: AuthState;
   retry: () => void;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -178,7 +179,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  return <AuthContext.Provider value={{ state, retry, logout }}>{children}</AuthContext.Provider>;
+  const refreshUser = useCallback(async () => {
+    const user = await apiRequest<Me>('/me');
+    setState({ status: 'authenticated', user });
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ state, retry, logout, refreshUser }}>{children}</AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {

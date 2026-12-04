@@ -64,6 +64,28 @@ export const onboardingSchema = z
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
 
+/** Предпочтения в том виде, в котором они отдаются на клиент для редактирования. */
+export const preferencesSchema = z.object({
+  titles: z.array(z.string()),
+  skills: z.array(z.string()),
+  city: z.string().nullable(),
+  countryCode: z.string().nullable(),
+  workModes: z.array(z.enum(workModes)),
+  salaryMin: z.number().int().nullable(),
+  salaryMax: z.number().int().nullable(),
+  salaryCurrency: z.enum(currencies),
+  experienceYears: z.number().nullable(),
+});
+
+export type OnboardingPreferences = z.infer<typeof preferencesSchema>;
+
+export const onboardingStateSchema = z.object({
+  completed: z.boolean(),
+  preferences: preferencesSchema.nullable(),
+});
+
+export type OnboardingState = z.infer<typeof onboardingStateSchema>;
+
 /** Публичный профиль пользователя (ответ GET /me). */
 export const meSchema = z.object({
   id: z.string().uuid(),

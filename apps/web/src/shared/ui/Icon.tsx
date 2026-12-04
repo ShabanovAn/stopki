@@ -10,6 +10,7 @@ export type IconName =
   | 'sparkles'
   | 'lock'
   | 'x'
+  | 'check'
   | 'chevron-right';
 
 interface IconProps extends Omit<ComponentProps<'svg'>, 'children'> {
@@ -59,6 +60,7 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   x: <path d="M6 6 18 18M18 6 6 18" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7" />,
   'chevron-right': <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />,
 };
 

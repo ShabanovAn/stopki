@@ -44,6 +44,7 @@ model User {
   roles        UserRoleAssignment[]
   sessions     AuthSession[]
   entitlement  UserEntitlement?
+  profile      Profile?
 
   @@map("users")
 }
@@ -110,4 +111,153 @@ model UserEntitlement {
   plan Plan @relation(fields: [planCode], references: [code])
 
   @@map("user_entitlements")
+}
+
+// ---------------------------------------------------------------------------
+// Предпочтения соискателя и каталог вакансий (S2).
+// Полная модель каталога из docs/02-data-model.md подключается в S8.
+// ---------------------------------------------------------------------------
+
+enum SourceKind {
+  api
+  rss
+  telegram
+  website
+  manual
+  partner
+}
+
+enum SourceStatus {
+  draft
+  active
+  paused
+  degraded
+  blocked
+  retired
+}
+
+enum JobStatus {
+  draft
+  pending_moderation
+  active
+  stale
+  closed
+  removed
+  under_review
+}
+
+enum JobOwnerType {
+  platform
+  external
+}
+
+enum WorkMode {
+  office
+  hybrid
+  remote
+}
+
+enum EmploymentType {
+  full_time
+  part_time
+  contract
+  internship
+  freelance
+}
+
+enum ExperienceLevel {
+  intern
+  junior
+  middle
+  senior
+  lead
+  executive
+}
+
+model Profile {
+  id                String      @id @default(uuid()) @db.Uuid
+  userId            String      @unique @map("user_id") @db.Uuid
+  desiredTitles     String[]    @map("desired_titles")
+  skills            String[]
+  city              String?
+  countryCode       String?     @map("country_code") @db.Char(2)
+  workModes         WorkMode[]  @map("work_modes")
+  salaryMin         Int?        @map("salary_min")
+  salaryMax         Int?        @map("salary_max")
+  salaryCurrency    String      @default("RUB") @map("salary_currency") @db.Char(3)
+  experienceYears   Decimal?    @map("experience_years") @db.Decimal(4, 1)
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Source {
+  id          String       @id @default(uuid()) @db.Uuid
+  slug        String       @unique
+  name        String
+  kind        SourceKind
+  status      SourceStatus @default(draft)
+  url         String?
+  accessBasis String?      @map("access_basis")
+  trustScore  Decimal      @default(0.5) @map("trust_score") @db.Decimal(3, 2)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  jobs JobSource[]
+
+  @@map("sources")
+}
+
+model Job {
+  id                   String           @id @default(uuid()) @db.Uuid
+  ownerType            JobOwnerType     @default(external) @map("owner_type")
+  title                String
+  titleNormalized      String           @map("title_normalized")
+  companyName          String           @map("company_name")
+  description          String
+  salaryMin            Int?             @map("salary_min")
+  salaryMax            Int?             @map("salary_max")
+  salaryCurrency       String?          @map("salary_currency") @db.Char(3)
+  isSalaryNegotiable   Boolean          @default(false) @map("is_salary_negotiable")
+  locationCity         String?          @map("location_city")
+  countryCode          String?          @map("country_code") @db.Char(2)
+  workMode             WorkMode?        @map("work_mode")
+  employmentType       EmploymentType?  @map("employment_type")
+  experienceLevel      ExperienceLevel? @map("experience_level")
+  skills               String[]
+  publishedAt          DateTime?        @map("published_at")
+  firstSeenAt          DateTime         @default(now()) @map("first_seen_at")
+  lastSeenAt           DateTime         @default(now()) @map("last_seen_at")
+  lastCheckedAt        DateTime?        @map("last_checked_at")
+  status               JobStatus        @default(active)
+  qualityScore         Decimal          @default(0.7) @map("quality_score") @db.Decimal(4, 3)
+  dataOrigin           String           @default("live") @map("data_origin")
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+
+  sources JobSource[]
+
+  @@index([status, publishedAt])
+  @@map("jobs")
+}
+
+model JobSource {
+  id          String    @id @default(uuid()) @db.Uuid
+  jobId       String    @map("job_id") @db.Uuid
+  sourceId    String    @map("source_id") @db.Uuid
+  externalId  String    @map("external_id")
+  url         String
+  isPrimary   Boolean   @default(false) @map("is_primary")
+  publishedAt DateTime? @map("published_at")
+  lastSeenAt  DateTime  @default(now()) @map("last_seen_at")
+
+  job    Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, externalId])
+  @@index([jobId])
+  @@map("job_sources")
 }

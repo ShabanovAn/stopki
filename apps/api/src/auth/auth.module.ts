@@ -28,6 +28,6 @@ import { TokenService } from './token.service';
     RolesGuard,
     { provide: AUTH_REPOSITORY, useClass: PrismaAuthRepository },
   ],
-  exports: [AuthService, TokenService, JwtAuthGuard, RolesGuard],
+  exports: [AuthService, TokenService, JwtAuthGuard, RolesGuard, JwtModule],
 })
 export class AuthModule {}

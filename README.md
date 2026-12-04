@@ -11,8 +11,9 @@ Telegram Mini App для поиска работы: лента вакансий 
 | Архитектурные документы | готово (`docs/`) |
 | Каркас репозитория, Docker, CI | готово (S0) |
 | Telegram-авторизация | готово в dev-режиме (S1); реальный бот — за владельцем |
-| Вертикальный срез MVP (лента, свайпы, избранное) | запланировано (S2–S6) |
-| UI Emerald Noir | оболочка и экраны входа готовы, лента — по мере срезов |
+| Онбординг и первая подборка | готово на демо-данных (S2) |
+| Стопка со свайпами, избранное, поиск | запланировано (S3–S5) |
+| UI Emerald Noir | вход, онбординг и лента готовы; свайпы — S3 |
 
 ## Требования
 
@@ -61,7 +62,9 @@ docker compose -f infra/docker-compose.yml --profile app up --build
 
 ## Как выглядит сейчас
 
-![Оболочка «Стопки»](docs/assets/s0-feed.png)
+![Онбординг](docs/assets/s2-onboarding.png)
+
+![Лента](docs/assets/s2-feed.png)
 
 ## Вход
 
@@ -81,6 +84,9 @@ Access-токен живёт 15 минут и хранится только в �
 | POST | `/api/v1/auth/logout` | выход |
 | POST | `/api/v1/auth/dev-login` | вход без Telegram (dev/test) |
 | GET | `/api/v1/me` | профиль и состояние онбординга |
+| GET | `/api/v1/me/onboarding` | предпочтения соискателя |
+| PUT | `/api/v1/me/onboarding` | сохранить предпочтения |
+| GET | `/api/v1/feed` | персональная подборка с % соответствия |
 
 ## Структура
 
@@ -105,6 +111,7 @@ infra             docker compose, Dockerfile, nginx
 8. [UX-спецификация](docs/07-ux-spec.md)
 9. [Отчёт S0](docs/08-s0-report.md)
 10. [Отчёт S1](docs/09-s1-report.md)
+11. [Отчёт S2](docs/10-s2-report.md)
 
 ## Команды
 

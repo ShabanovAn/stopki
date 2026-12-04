@@ -14,6 +14,7 @@ const rawEnvSchema = z.object({
   REFRESH_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   INITDATA_MAX_AGE_SEC: z.coerce.number().int().min(60).max(86_400).default(3600),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  DEMO_MODE: z.enum(['true', 'false']).default('true'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
 
@@ -22,6 +23,7 @@ export type Env = z.infer<typeof rawEnvSchema> & {
   isProduction: boolean;
   isDevelopment: boolean;
   isTest: boolean;
+  demoMode: boolean;
 };
 
 /**
@@ -38,6 +40,11 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
 
   const env = parsed.data;
   const isProduction = env.APP_ENV === 'production';
+  const demoMode = env.DEMO_MODE === 'true';
+
+  if (isProduction && demoMode) {
+    throw new Error('DEMO_MODE=true запрещён в production: демо-вакансии не должны попадать в выдачу');
+  }
 
   if (isProduction && !env.TELEGRAM_BOT_TOKEN) {
     throw new Error('APP_ENV=production требует TELEGRAM_BOT_TOKEN');
@@ -55,5 +62,6 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
     isProduction,
     isDevelopment: env.APP_ENV === 'development',
     isTest: env.APP_ENV === 'test',
+    demoMode,
   };
 }
