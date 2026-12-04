@@ -182,6 +182,7 @@ infra             docker compose, Dockerfile, nginx
 
 ```bash
 node scripts/loadtest.mjs http://127.0.0.1:3000 10 10   # RPS и перцентили
+node scripts/acceptance.mjs http://127.0.0.1:3000       # сквозная приёмка MVP
 powershell -File scripts/backup.ps1                     # дамп в backups/
 powershell -File scripts/restore-test.ps1               # проверка восстановления
 ```
