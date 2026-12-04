@@ -1,7 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { AppShell } from './AppShell';
+import { AiPage } from './pages/AiPage';
 import { ApplicationsPage } from './pages/ApplicationsPage';
 import { EmployerJobPage } from './pages/EmployerJobPage';
 import { EmployerPage } from './pages/EmployerPage';
@@ -51,6 +52,7 @@ function AppRoutes() {
         <Route path="applications" element={<ApplicationsPage />} />
         <Route path="jobs/:id" element={<JobDetailPage />} />
         <Route path="profile" element={<ProfilePage />} />
+        <Route path="ai" element={<AiPage />} />
         <Route path="employer" element={<EmployerPage />} />
         <Route path="employer/jobs/:id" element={<EmployerJobPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -70,4 +72,5 @@ export function App() {
     </QueryClientProvider>
   );
 }
+
 

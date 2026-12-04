@@ -49,6 +49,8 @@ model User {
   favorites    Favorite[]
   applications Application[]
   companyMembers CompanyMember[]
+  resumes      Resume[]
+  aiRuns       AiRun[]
 
   @@map("users")
 }
@@ -475,4 +477,61 @@ model JobEvent {
 
   @@index([jobId, createdAt])
   @@map("job_events")
+}
+
+// ---------------------------------------------------------------------------
+// Резюме и AI (S10). Версии неизменяемы: AI-черновик принимается новой версией,
+// оригинал никогда не перезаписывается.
+// ---------------------------------------------------------------------------
+
+model Resume {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  title     String
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions ResumeVersion[]
+
+  @@index([userId])
+  @@map("resumes")
+}
+
+model ResumeVersion {
+  id         String   @id @default(uuid()) @db.Uuid
+  resumeId   String   @map("resume_id") @db.Uuid
+  versionNo  Int      @map("version_no")
+  content    Json
+  origin     String   @default("user")
+  aiRunId    String?  @map("ai_run_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  resume Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@unique([resumeId, versionNo])
+  @@index([resumeId, createdAt])
+  @@map("resume_versions")
+}
+
+model AiRun {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  tool             String
+  provider         String
+  model            String
+  status           String   @default("ok")
+  promptTokens     Int?     @map("prompt_tokens")
+  completionTokens Int?     @map("completion_tokens")
+  latencyMs        Int?     @map("latency_ms")
+  error            String?
+  inputRef         Json?    @map("input_ref")
+  outputRef        Json?    @map("output_ref")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("ai_runs")
 }

@@ -17,6 +17,12 @@ const rawEnvSchema = z.object({
   DEMO_MODE: z.enum(['true', 'false']).default('true'),
   HH_FIXTURES: z.enum(['true', 'false']).default('false'),
   ADMIN_API_TOKEN: z.string().min(16, 'ADMIN_API_TOKEN минимум 16 символов').optional(),
+  AI_PROVIDER: z.enum(['disabled', 'openai', 'mock']).default('disabled'),
+  AI_BASE_URL: z.url().default('https://api.openai.com/v1'),
+  AI_API_KEY: z.string().min(10).optional(),
+  AI_MODEL: z.string().default('gpt-4o-mini'),
+  AI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
+  AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(4_000).default(800),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
 
@@ -51,6 +57,14 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
 
   if (isProduction && env.HH_FIXTURES === 'true') {
     throw new Error('HH_FIXTURES=true запрещён в production: фикстуры не должны выглядеть как живой источник');
+  }
+
+  if (isProduction && env.AI_PROVIDER === 'mock') {
+    throw new Error('AI_PROVIDER=mock запрещён в production: заглушка не должна выдаваться за AI');
+  }
+
+  if (env.AI_PROVIDER === 'openai' && !env.AI_API_KEY) {
+    throw new Error('AI_PROVIDER=openai требует AI_API_KEY');
   }
 
   if (isProduction && !env.TELEGRAM_BOT_TOKEN) {

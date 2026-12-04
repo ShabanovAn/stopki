@@ -45,6 +45,13 @@ export function ProfilePage() {
 
       <div className="mt-4 space-y-2">
         <Link
+          to="/ai"
+          className="flex items-center justify-between rounded-2xl border border-gold/25 bg-gold/5 px-4 py-3.5"
+        >
+          <span className="text-[14px] text-gold">AI-помощник</span>
+          <Icon name="sparkles" size={16} className="text-gold" />
+        </Link>
+        <Link
           to="/employer"
           className="flex items-center justify-between rounded-2xl border border-white/10 bg-surface-1 px-4 py-3.5"
         >

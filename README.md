@@ -19,8 +19,9 @@ Telegram Mini App для поиска работы: лента вакансий 
 | Дизайн-система и состояния | готово (S7) |
 | Реестр источников и конвейер | готово на фикстурах (S8); живой hh — за владельцем |
 | Кабинет работодателя и модерация | готово (S9) |
-| AI-инструменты и резюме | запланировано (S10) |
-| UI Emerald Noir | все экраны MVP, включая кабинет работодателя |
+| AI-помощник и резюме | готово на mock-провайдере (S10); реальный ключ — за владельцем |
+| PRO и лимиты | запланировано (S11) |
+| UI Emerald Noir | все экраны MVP, включая кабинет работодателя и AI |
 
 ## Требования
 
@@ -85,6 +86,8 @@ docker compose -f infra/docker-compose.yml --profile app up --build
 
 ![Кабинет работодателя](docs/assets/s9-employer.png)
 
+![AI-помощник](docs/assets/s10-ai.png)
+
 ## Вход
 
 - **В Telegram** — приложение читает `initData` и отправляет его на `POST /api/v1/auth/telegram`; подпись проверяется на сервере. Нужен `TELEGRAM_BOT_TOKEN` в `apps/api/.env` и HTTPS-адрес Mini App (для локальной проверки — туннель cloudflared/ngrok).
@@ -118,6 +121,9 @@ Access-токен живёт 15 минут и хранится только в �
 | GET/POST | `/api/v1/employer/companies` | компания работодателя |
 | GET/POST | `/api/v1/employer/jobs` | вакансии работодателя |
 | GET | `/api/v1/admin/moderation/queue` | очередь модерации (нужен `X-Admin-Token`) |
+| GET/POST | `/api/v1/resumes` | резюме и версии |
+| GET | `/api/v1/ai/usage` | лимит AI по тарифу |
+| POST | `/api/v1/ai/resume/parse`, `/ai/resume/adapt`, `/ai/cover-letter` | AI-черновики |
 
 ## Структура
 
@@ -150,6 +156,7 @@ infra             docker compose, Dockerfile, nginx
 16. [Отчёт S7](docs/15-s7-report.md)
 17. [Отчёт S8](docs/16-s8-report.md)
 18. [Отчёт S9](docs/17-s9-report.md)
+19. [Отчёт S10](docs/18-s10-report.md)
 
 ## Команды
 

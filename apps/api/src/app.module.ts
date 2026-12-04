@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AiModule } from './ai/ai.module';
 import { ApplicationsModule } from './applications/applications.module';
 import { AuthModule } from './auth/auth.module';
 import { AppConfigModule } from './config/config.module';
@@ -10,6 +11,7 @@ import { EmployerModule } from './employer/employer.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { RedisModule } from './redis/redis.module';
+import { ResumesModule } from './resumes/resumes.module';
 import { SearchModule } from './search/search.module';
 import { SourcesModule } from './sources/sources.module';
 
@@ -28,6 +30,8 @@ import { SourcesModule } from './sources/sources.module';
     ApplicationsModule,
     SourcesModule,
     EmployerModule,
+    ResumesModule,
+    AiModule,
   ],
 })
 export class AppModule {}
