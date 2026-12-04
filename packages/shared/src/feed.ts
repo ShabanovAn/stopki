@@ -27,6 +27,25 @@ export type JobCard = z.infer<typeof jobCardSchema>;
 export const feedResponseSchema = z.object({
   items: z.array(jobCardSchema),
   total: z.number().int(),
+  nextCursor: z.string().nullable(),
 });
 
 export type FeedResponse = z.infer<typeof feedResponseSchema>;
+
+/** Решения в стопке, которые влияют на выдачу. */
+export const decisiveSignals = ['save', 'skip'] as const;
+export type DecisiveSignal = (typeof decisiveSignals)[number];
+
+export const recordSignalsSchema = z.object({
+  signals: z
+    .array(
+      z.object({
+        jobId: z.uuid(),
+        kind: z.enum(decisiveSignals),
+      }),
+    )
+    .min(1, 'Нужен хотя бы один сигнал')
+    .max(20, 'Не больше 20 сигналов за раз'),
+});
+
+export type RecordSignalsInput = z.infer<typeof recordSignalsSchema>;

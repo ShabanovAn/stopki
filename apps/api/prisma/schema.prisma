@@ -45,6 +45,8 @@ model User {
   sessions     AuthSession[]
   entitlement  UserEntitlement?
   profile      Profile?
+  jobSignals   UserJobSignal[]
+  favorites    Favorite[]
 
   @@map("users")
 }
@@ -239,6 +241,8 @@ model Job {
   updatedAt            DateTime         @updatedAt @map("updated_at")
 
   sources JobSource[]
+  signals UserJobSignal[]
+  favorites Favorite[]
 
   @@index([status, publishedAt])
   @@map("jobs")
@@ -260,4 +264,47 @@ model JobSource {
   @@unique([sourceId, externalId])
   @@index([jobId])
   @@map("job_sources")
+}
+
+// ---------------------------------------------------------------------------
+// Взаимодействия соискателя со стопкой (S3): решения по карточкам и избранное.
+// ---------------------------------------------------------------------------
+
+enum SignalKind {
+  view
+  save
+  skip
+  apply_click
+  hide_company
+  hide_source
+}
+
+model UserJobSignal {
+  id        String     @id @default(uuid()) @db.Uuid
+  userId    String     @map("user_id") @db.Uuid
+  jobId     String     @map("job_id") @db.Uuid
+  kind      SignalKind
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([userId, jobId])
+  @@index([userId, createdAt])
+  @@map("user_job_signals")
+}
+
+model Favorite {
+  userId    String   @map("user_id") @db.Uuid
+  jobId     String   @map("job_id") @db.Uuid
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([userId, jobId])
+  @@index([userId, createdAt])
+  @@map("favorites")
 }

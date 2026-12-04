@@ -1,4 +1,4 @@
-import type { JobCard as JobCardData } from '@stopki/shared';
+﻿import type { JobCard as JobCardData } from '@stopki/shared';
 
 const WORK_MODE_LABEL: Record<string, string> = {
   office: 'Офис',
@@ -64,13 +64,13 @@ function relativeTime(iso: string | null): string {
   return `${Math.floor(days / 7)} нед назад`;
 }
 
-export function JobCard({ job }: { job: JobCardData }) {
+export function JobCardBody({ job }: { job: JobCardData }) {
   const meta = [job.city, job.workMode ? WORK_MODE_LABEL[job.workMode] : null, job.employmentType ? EMPLOYMENT_LABEL[job.employmentType] : null]
     .filter(Boolean)
     .join(' · ');
 
   return (
-    <article className="rounded-[20px] border border-emerald/15 bg-surface-2 p-5 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+    <div className="rounded-[20px] border border-emerald/15 bg-surface-2 p-5 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald/10 text-[15px] font-semibold text-emerald-light">
@@ -113,6 +113,15 @@ export function JobCard({ job }: { job: JobCardData }) {
           {job.matchReasons.slice(0, 3).join(' · ')}
         </p>
       )}
+    </div>
+  );
+}
+
+export function JobCard({ job }: { job: JobCardData }) {
+  return (
+    <article className="h-full">
+      <JobCardBody job={job} />
     </article>
   );
 }
+

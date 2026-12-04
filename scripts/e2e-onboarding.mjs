@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Сквозная проверка S2: онбординг → персональная подборка.
  * Использует установленный Edge через playwright-core, без скачивания браузеров.
  *
@@ -53,7 +53,7 @@ try {
   await page.getByPlaceholder('150 000').fill('200000');
   await page.getByRole('button', { name: 'Показать подборку' }).click();
 
-  await page.getByText(/вакансий по вашим интересам/).waitFor({ timeout: 20_000 });
+  await page.getByText(/в стопке/).waitFor({ timeout: 20_000 });
   await page.waitForTimeout(700);
 
   const cards = await page.locator('article').count();
@@ -82,3 +82,4 @@ if (errors.length > 0) {
   }
   process.exitCode = 1;
 }
+
