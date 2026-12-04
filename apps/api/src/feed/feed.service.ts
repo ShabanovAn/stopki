@@ -1,18 +1,14 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+﻿import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import type { FeedResponse, JobCard } from '@stopki/shared';
-import type { Job, JobSource, SignalKind, Source } from '@prisma/client';
+import type { SignalKind } from '@prisma/client';
 import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.module';
 import { decodeCursor, encodeCursor, type FeedCursor } from './cursor';
-import { computeMatchScore, type MatchProfile } from './match-score';
+import { toJobCard, toMatchProfile } from './job-card.mapper';
 
 /** Сколько кандидатов достаём из БД, чтобы отсортировать по скору. */
 const FEED_CANDIDATES = 200;
-
-type JobWithSources = Job & {
-  sources: Array<JobSource & { source: Pick<Source, 'name'> }>;
-};
 
 @Injectable()
 export class FeedService {
@@ -48,16 +44,8 @@ export class FeedService {
       take: FEED_CANDIDATES,
     });
 
-    const matchProfile: MatchProfile = {
-      desiredTitles: profile.desiredTitles,
-      skills: profile.skills,
-      city: profile.city,
-      workModes: profile.workModes,
-      salaryMin: profile.salaryMin,
-      salaryCurrency: profile.salaryCurrency,
-    };
-
-    const ranked = jobs.map((job) => toCard(job, matchProfile)).sort(compareCards);
+    const matchProfile = toMatchProfile(profile);
+    const ranked = jobs.map((job) => toJobCard(job, matchProfile)).sort(compareCards);
     const afterCursor = cursor ? ranked.filter((card) => isAfterCursor(card, cursor)) : ranked;
     const items = afterCursor.slice(0, limit);
     const last = items.at(-1);
@@ -142,40 +130,4 @@ function toCursor(card: JobCard): FeedCursor {
   return { score: card.matchScore, publishedAt: card.publishedAt, id: card.id };
 }
 
-function toCard(job: JobWithSources, profile: MatchProfile): JobCard {
-  const primary = job.sources.find((source) => source.isPrimary) ?? job.sources[0];
-  const match = computeMatchScore(
-    {
-      title: job.title,
-      skills: job.skills,
-      city: job.locationCity,
-      workMode: job.workMode,
-      salaryMin: job.salaryMin,
-      salaryMax: job.salaryMax,
-      salaryCurrency: job.salaryCurrency,
-      isSalaryNegotiable: job.isSalaryNegotiable,
-    },
-    profile,
-  );
 
-  return {
-    id: job.id,
-    title: job.title,
-    company: job.companyName,
-    description: job.description,
-    salaryMin: job.salaryMin,
-    salaryMax: job.salaryMax,
-    salaryCurrency: job.salaryCurrency,
-    isSalaryNegotiable: job.isSalaryNegotiable,
-    city: job.locationCity,
-    workMode: job.workMode,
-    employmentType: job.employmentType,
-    experienceLevel: job.experienceLevel,
-    skills: job.skills,
-    publishedAt: job.publishedAt?.toISOString() ?? null,
-    sourceName: primary?.source.name ?? null,
-    matchScore: match.score,
-    matchReasons: match.reasons,
-    isDemo: job.dataOrigin === 'demo',
-  };
-}

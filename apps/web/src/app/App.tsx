@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { AppShell } from './AppShell';
 import { FeedPage } from './pages/FeedPage';
 import { OnboardingPage } from './pages/OnboardingPage';
+import { SearchPage } from './pages/SearchPage';
 import { AuthErrorScreen } from './screens/AuthErrorScreen';
 import { SplashScreen } from './screens/SplashScreen';
 
@@ -36,6 +37,7 @@ function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<FeedPage />} />
+        <Route path="search" element={<SearchPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
