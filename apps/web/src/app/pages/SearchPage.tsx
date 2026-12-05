@@ -78,11 +78,18 @@ export function SearchPage() {
       remove: () => applyState({ ...state, salaryMin: '', currency: '' }),
     });
   }
-  if (state.days) {
+  if (state.days && state.days !== '7') {
     chips.push({
       key: 'days',
       label: `за ${state.days} дней`,
       remove: () => applyState({ ...state, days: '' }),
+    });
+  }
+  if (state.country && state.country !== 'RU') {
+    chips.push({
+      key: 'country',
+      label: 'Моя страна',
+      remove: () => applyState({ ...state, country: '' }),
     });
   }
 

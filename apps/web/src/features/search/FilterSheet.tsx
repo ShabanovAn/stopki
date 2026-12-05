@@ -113,7 +113,8 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
                 experienceLevels: [],
                 salaryMin: '',
                 currency: '',
-                days: '',
+                days: '7',
+                country: 'RU',
               })
             }
           >
@@ -185,6 +186,13 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
             </select>
           </div>
         </div>
+
+        <ChipGroup
+          title="Страна"
+          items={[{ value: 'RU', label: 'Моя страна' }]}
+          selected={draft.country ? [draft.country] : []}
+          onToggle={(value) => setDraft({ ...draft, country: draft.country === value ? '' : value })}
+        />
 
         <div>
           <p className="text-[12px] text-ink-muted">Дата публикации</p>

@@ -9,6 +9,7 @@ export interface SearchState {
   salaryMin: string;
   currency: string;
   days: string;
+  country: string;
   sort: SearchSort;
 }
 
@@ -20,7 +21,8 @@ export const emptySearchState: SearchState = {
   experienceLevels: [],
   salaryMin: '',
   currency: '',
-  days: '',
+  days: '7',
+  country: 'RU',
   sort: 'relevance',
 };
 
@@ -38,7 +40,8 @@ export function parseSearchState(params: URLSearchParams): SearchState {
     experienceLevels: list(params.get('experienceLevels')),
     salaryMin: params.get('salaryMin') ?? '',
     currency: params.get('currency') ?? '',
-    days: params.get('days') ?? '',
+    days: params.get('days') ?? '7',
+    country: params.get('country') ?? 'RU',
     sort: searchSorts.includes((sort ?? '') as SearchSort) ? (sort as SearchSort) : 'relevance',
   };
 }
@@ -53,6 +56,7 @@ export function buildSearchParams(state: SearchState, extras: { limit?: number; 
   if (state.salaryMin) params.set('salaryMin', state.salaryMin);
   if (state.currency) params.set('currency', state.currency);
   if (state.days) params.set('days', state.days);
+  if (state.country) params.set('country', state.country);
   if (state.sort !== 'relevance') params.set('sort', state.sort);
   if (extras.limit) params.set('limit', String(extras.limit));
   if (extras.cursor) params.set('cursor', extras.cursor);
@@ -66,6 +70,9 @@ export function countActiveFilters(state: SearchState): number {
   count += state.employmentTypes.length;
   count += state.experienceLevels.length;
   if (state.salaryMin) count += 1;
-  if (state.days) count += 1;
+  if (state.days && state.days !== '7') count += 1;
+  if (state.country && state.country !== 'RU') count += 1;
   return count;
 }
+
+

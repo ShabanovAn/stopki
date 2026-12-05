@@ -15,6 +15,7 @@ export const searchQuerySchema = z.object({
   salaryMin: z.coerce.number().int().min(0).max(100_000_000).optional(),
   currency: z.enum(currencies).optional(),
   days: z.coerce.number().int().min(1).max(365).optional(),
+  country: z.string().length(2).toUpperCase().optional(),
   sort: z.enum(searchSorts).default('relevance'),
   limit: z.coerce.number().int().min(1).max(50).default(20),
   cursor: z.string().optional(),
@@ -31,6 +32,7 @@ export interface SearchFilters {
   salaryMin: number | null;
   currency: string | null;
   days: number | null;
+  country: string | null;
   sort: SearchSort;
 }
 
@@ -68,6 +70,8 @@ export function toSearchFilters(query: SearchQuery): SearchFilters {
     salaryMin: query.salaryMin ?? null,
     currency: query.currency ?? null,
     days: query.days ?? null,
+    country: query.country ?? null,
     sort: query.sort,
   };
 }
+

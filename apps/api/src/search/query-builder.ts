@@ -45,6 +45,11 @@ export function buildSearchWhere(filters: SearchFilters, demoMode: boolean): Pri
     parts.push(Prisma.sql`published_at >= now() - make_interval(days => ${filters.days})`);
   }
 
+  if (filters.country !== null) {
+    // Вакансии без страны (внутренние, старые записи) не скрываем.
+    parts.push(Prisma.sql`(country_code = ${filters.country} OR country_code IS NULL)`);
+  }
+
   return Prisma.join(parts, ' AND ');
 }
 

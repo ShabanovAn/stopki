@@ -24,9 +24,10 @@ describe('search-params', () => {
     });
   });
 
-  it('не пишет в URL значения по умолчанию', () => {
+  it('пишет в URL период и страну по умолчанию', () => {
     const params = buildSearchParams(emptySearchState);
-    expect(params.toString()).toBe('');
+    expect(params.get('days')).toBe('7');
+    expect(params.get('country')).toBe('RU');
   });
 
   it('чистит неизвестные значения', () => {
@@ -46,7 +47,7 @@ describe('search-params', () => {
         city: 'Казань',
         workModes: ['remote'],
         salaryMin: '100000',
-        days: '7',
+        days: '30',
       }),
     ).toBe(4);
   });

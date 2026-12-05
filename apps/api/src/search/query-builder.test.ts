@@ -11,6 +11,7 @@ const base: SearchFilters = {
   salaryMin: null,
   currency: null,
   days: null,
+  country: null,
   sort: 'relevance',
 };
 
@@ -105,3 +106,4 @@ describe('parseOffset', () => {
     expect(parseOffset('999999')).toBe(0);
   });
 });
+
