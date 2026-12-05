@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Круглые аватары ботов: прозрачный фон, тёмный круг с ободком, стопка и значок.
  * Запуск: node scripts/brand-avatar-round.mjs
  */
@@ -95,10 +95,10 @@ function avatar({ badge, glyph }) {
     <g clip-path="url(#discClip)">
       <circle cx="256" cy="256" r="248" fill="url(#disc)" />
       <ellipse cx="256" cy="290" rx="150" ry="80" fill="#10B981" opacity="0.28" filter="url(#glow)" />
-      <g transform="translate(256 282) scale(0.82) translate(-256 -282)">${stack}</g>
+      <g transform="translate(256 286) scale(0.98) translate(-256 -282)">${stack}</g>
       ${
         badge
-          ? `<circle cx="366" cy="372" r="62" fill="#F4FBF7" />
+          ? `<circle cx="370" cy="374" r="66" fill="#F4FBF7" />
              <g transform="translate(${glyph.tx} ${glyph.ty})">${glyph.markup}</g>`
           : ''
       }
@@ -127,14 +127,16 @@ async function render(svg, file) {
 
 await render(avatar({ badge: false }), 'bot-round-candidates');
 await render(
-  avatar({ badge: true, glyph: { markup: briefcaseGlyph(), tx: 314, ty: 333 } }),
+  avatar({ badge: true, glyph: { markup: briefcaseGlyph(), tx: 318, ty: 335 } }),
   'bot-round-vacancies',
 );
 await render(
-  avatar({ badge: true, glyph: { markup: chatGlyph(), tx: 320, ty: 329 } }),
+  avatar({ badge: true, glyph: { markup: chatGlyph(), tx: 324, ty: 331 } }),
   'bot-round-support',
 );
 await render(
-  avatar({ badge: true, glyph: { markup: documentGlyph(), tx: 318, ty: 326 } }),
+  avatar({ badge: true, glyph: { markup: documentGlyph(), tx: 322, ty: 328 } }),
   'bot-round-resume',
 );
+
+
