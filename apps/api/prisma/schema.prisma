@@ -272,6 +272,11 @@ model Job {
   id                   String           @id @default(uuid()) @db.Uuid
   ownerType            JobOwnerType     @default(external) @map("owner_type")
   companyId            String?          @map("company_id") @db.Uuid
+  professionId         String?          @map("profession_id")
+  industryId           String?          @map("industry_id")
+  professionConfidence Float?           @map("profession_confidence")
+  industryConfidence   Float?           @map("industry_confidence")
+  classificationSource String?          @map("classification_source")
   title                String
   titleNormalized      String           @map("title_normalized")
   companyName          String           @map("company_name")
@@ -306,11 +311,35 @@ model Job {
   applications Application[]
   events JobEvent[]
   company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  profession Profession? @relation(fields: [professionId], references: [id], onDelete: SetNull)
+  industry   Industry?   @relation(fields: [industryId], references: [id], onDelete: SetNull)
 
   @@index([status, publishedAt])
   @@index([contentHash])
   @@index([companyId])
+  @@index([professionId])
+  @@index([industryId])
   @@map("jobs")
+}
+
+model Profession {
+  id       String  @id
+  nameRu   String  @map("name_ru")
+  isActive Boolean @default(true) @map("is_active")
+
+  jobs Job[]
+
+  @@map("professions")
+}
+
+model Industry {
+  id       String  @id
+  nameRu   String  @map("name_ru")
+  isActive Boolean @default(true) @map("is_active")
+
+  jobs Job[]
+
+  @@map("industries")
 }
 
 model JobSource {

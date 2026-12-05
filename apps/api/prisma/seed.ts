@@ -7,6 +7,7 @@ import {
   type PlanCode,
   type WorkMode,
 } from '@prisma/client';
+import { INDUSTRY_NAMES_RU, PROFESSION_NAMES_RU } from '@stopki/shared';
 import { loadDotenv } from '../src/config/load-env';
 
 loadDotenv();
@@ -270,14 +271,38 @@ async function seedSources(): Promise<number> {
   return sources.length;
 }
 
+async function seedTaxonomy(): Promise<{ professions: number; industries: number }> {
+  for (const [id, nameRu] of Object.entries(PROFESSION_NAMES_RU)) {
+    await prisma.profession.upsert({
+      where: { id },
+      create: { id, nameRu },
+      update: { nameRu },
+    });
+  }
+
+  for (const [id, nameRu] of Object.entries(INDUSTRY_NAMES_RU)) {
+    await prisma.industry.upsert({
+      where: { id },
+      create: { id, nameRu },
+      update: { nameRu },
+    });
+  }
+
+  return {
+    professions: Object.keys(PROFESSION_NAMES_RU).length,
+    industries: Object.keys(INDUSTRY_NAMES_RU).length,
+  };
+}
+
 async function main(): Promise<void> {
   await seedPlans();
   const demoCount = await seedDemoJobs();
   const platformCount = await seedPlatformJobs();
   const sourceCount = await seedSources();
+  const taxonomy = await seedTaxonomy();
 
   console.warn(
-    `Сиды применены: тарифы ${plans.map((plan) => plan.code).join(', ')}, демо-вакансий: ${demoCount}, вакансий платформы: ${platformCount}, источников: ${sourceCount}`,
+    `Сиды применены: тарифы ${plans.map((plan) => plan.code).join(', ')}, демо-вакансий: ${demoCount}, вакансий платформы: ${platformCount}, источников: ${sourceCount}, профессий: ${taxonomy.professions}, отраслей: ${taxonomy.industries}`,
   );
 }
 

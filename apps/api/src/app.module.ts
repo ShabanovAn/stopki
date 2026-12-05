@@ -19,6 +19,7 @@ import { RedisModule } from './redis/redis.module';
 import { ResumesModule } from './resumes/resumes.module';
 import { SearchModule } from './search/search.module';
 import { SourcesModule } from './sources/sources.module';
+import { TaxonomyModule } from './taxonomy/taxonomy.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { SourcesModule } from './sources/sources.module';
     EntitlementsModule,
     MetricsModule,
     BotModule,
+    TaxonomyModule,
   ],
   providers: [{ provide: APP_INTERCEPTOR, useClass: MetricsInterceptor }],
 })
