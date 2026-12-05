@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Button, Field, Sheet, TextInput } from '../../shared/ui';
-import type { SearchState } from './search-params';
+import { Button, Icon, Sheet } from '../../shared/ui';
+import { countActiveFilters, type SearchState } from './search-params';
 
 const MODES: Array<{ value: string; label: string }> = [
   { value: 'office', label: 'Офис' },
@@ -31,8 +31,38 @@ const DAYS: Array<{ value: string; label: string }> = [
   { value: '', label: 'За всё время' },
 ];
 
+const CURRENCIES = [
+  { value: 'RUB', label: '₽' },
+  { value: 'KZT', label: '₸' },
+  { value: 'BYN', label: 'Br' },
+  { value: 'USD', label: '$' },
+  { value: 'EUR', label: '€' },
+];
+
 function toggle(list: string[], value: string): string[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+}
+
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted/70">
+          {title}
+        </h3>
+        {hint && <span className="text-[11px] text-ink-muted/50">{hint}</span>}
+      </div>
+      <div className="mt-2.5">{children}</div>
+    </section>
+  );
 }
 
 function Chip({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
@@ -41,10 +71,13 @@ function Chip({ active, label, onClick }: { active: boolean; label: string; onCl
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full border px-3.5 py-2 text-[13px] transition-colors ${
-        active ? 'border-emerald/60 bg-emerald/15 text-emerald-light' : 'border-white/10 bg-surface-1'
+      className={`flex h-10 items-center gap-1.5 rounded-full border px-4 text-[13px] font-medium transition-all active:scale-[0.98] ${
+        active
+          ? 'border-emerald/50 bg-gradient-to-r from-emerald/25 to-emerald/10 text-emerald-light shadow-[0_0_20px_rgba(16,185,129,0.12)]'
+          : 'border-white/10 bg-white/[0.03] text-ink/85 hover:border-white/20 hover:bg-white/[0.06]'
       }`}
     >
+      {active && <Icon name="check" size={13} />}
       {label}
     </button>
   );
@@ -52,19 +85,20 @@ function Chip({ active, label, onClick }: { active: boolean; label: string; onCl
 
 function ChipGroup({
   title,
+  hint,
   items,
   selected,
   onToggle,
 }: {
   title: string;
+  hint?: string;
   items: Array<{ value: string; label: string }>;
   selected: string[];
   onToggle: (value: string) => void;
 }) {
   return (
-    <div>
-      <p className="text-[12px] text-ink-muted">{title}</p>
-      <div className="mt-2 flex flex-wrap gap-2">
+    <Section title={title} hint={hint}>
+      <div className="flex flex-wrap gap-2">
         {items.map((item) => (
           <Chip
             key={item.value}
@@ -74,7 +108,7 @@ function ChipGroup({
           />
         ))}
       </div>
-    </div>
+    </Section>
   );
 }
 
@@ -94,46 +128,53 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
     }
   }, [open, state]);
 
+  const selectedCount = countActiveFilters(draft);
+
+  const reset = (): void =>
+    setDraft({
+      ...draft,
+      city: '',
+      workModes: [],
+      employmentTypes: [],
+      experienceLevels: [],
+      salaryMin: '',
+      currency: '',
+      days: '7',
+      country: 'RU',
+    });
+
   return (
     <Sheet
       open={open}
       onClose={onClose}
       title="Фильтры"
       footer={
-        <div className="flex gap-3">
-          <Button
-            variant="ghost"
-            size="m"
-            onClick={() =>
-              setDraft({
-                ...draft,
-                city: '',
-                workModes: [],
-                employmentTypes: [],
-                experienceLevels: [],
-                salaryMin: '',
-                currency: '',
-                days: '7',
-                country: 'RU',
-              })
-            }
-          >
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="m" onClick={reset}>
             Сбросить
           </Button>
           <Button fullWidth onClick={() => onApply(draft)}>
-            Показать
+            Показать{selectedCount > 0 ? ` · ${selectedCount}` : ''}
           </Button>
         </div>
       }
     >
-      <div className="space-y-5">
-        <Field label="Город">
-          <TextInput
-            value={draft.city}
-            onChange={(event) => setDraft({ ...draft, city: event.target.value })}
-            placeholder="Москва"
-          />
-        </Field>
+      <div className="space-y-6">
+        <Section title="Город">
+          <div className="relative">
+            <Icon
+              name="search"
+              size={16}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted/60"
+            />
+            <input
+              value={draft.city}
+              onChange={(event) => setDraft({ ...draft, city: event.target.value })}
+              placeholder="Москва"
+              className="h-12 w-full rounded-2xl border border-white/10 bg-surface-1 pl-10 pr-4 text-[14px] text-ink placeholder:text-ink-muted/50 focus:border-emerald/50 focus:outline-none"
+            />
+          </div>
+        </Section>
 
         <ChipGroup
           title="Формат работы"
@@ -160,53 +201,57 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
           }
         />
 
-        <div>
-          <p className="text-[12px] text-ink-muted">Зарплата от</p>
-          <div className="mt-1.5 flex gap-2">
-            <TextInput
-              value={draft.salaryMin}
-              onChange={(event) =>
-                setDraft({ ...draft, salaryMin: event.target.value.replace(/\D/g, '') })
-              }
-              inputMode="numeric"
-              placeholder="150 000"
-            />
+        <Section title="Зарплата" hint="минимум">
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <input
+                value={draft.salaryMin}
+                onChange={(event) =>
+                  setDraft({ ...draft, salaryMin: event.target.value.replace(/\D/g, '') })
+                }
+                inputMode="numeric"
+                placeholder="150 000"
+                className="h-12 w-full rounded-2xl border border-white/10 bg-surface-1 px-4 pr-9 text-[14px] text-ink placeholder:text-ink-muted/50 focus:border-emerald/50 focus:outline-none"
+              />
+              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[13px] text-ink-muted/60">
+                ₽
+              </span>
+            </div>
             <select
-              value={draft.currency}
+              value={draft.currency || 'RUB'}
               onChange={(event) => setDraft({ ...draft, currency: event.target.value })}
               aria-label="Валюта"
-              className="rounded-xl border border-white/10 bg-surface-1 px-3 text-sm text-ink focus:border-emerald/50 focus:outline-none"
+              className="h-12 w-20 rounded-2xl border border-white/10 bg-surface-1 px-3 text-[14px] text-ink focus:border-emerald/50 focus:outline-none"
             >
-              <option value="">Валюта</option>
-              <option value="RUB">₽</option>
-              <option value="KZT">₸</option>
-              <option value="BYN">Br</option>
-              <option value="USD">$</option>
-              <option value="EUR">€</option>
+              {CURRENCIES.map((currency) => (
+                <option key={currency.value} value={currency.value}>
+                  {currency.label}
+                </option>
+              ))}
             </select>
           </div>
-        </div>
+        </Section>
 
         <ChipGroup
           title="Страна"
+          hint="для удалённых"
           items={[{ value: 'RU', label: 'Моя страна' }]}
           selected={draft.country ? [draft.country] : []}
           onToggle={(value) => setDraft({ ...draft, country: draft.country === value ? '' : value })}
         />
 
-        <div>
-          <p className="text-[12px] text-ink-muted">Дата публикации</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+        <Section title="Дата публикации">
+          <div className="flex flex-wrap gap-2">
             {DAYS.map((item) => (
               <Chip
                 key={item.label}
                 label={item.label}
-                active={item.value !== '' && draft.days === item.value}
+                active={draft.days === item.value}
                 onClick={() => setDraft({ ...draft, days: item.value })}
               />
             ))}
           </div>
-        </div>
+        </Section>
       </div>
     </Sheet>
   );
