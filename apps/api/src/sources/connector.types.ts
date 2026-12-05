@@ -41,10 +41,15 @@ export interface FetchPageResult {
   httpStatus?: number;
 }
 
+export interface ConnectorSource {
+  url: string | null;
+  config: unknown;
+}
+
 export interface Connector {
   readonly slug: string;
   /** Хосты, которые обслуживает коннектор: позволяет завести второй источник на тот же API. */
   readonly hosts: string[];
-  fetchPage(params: FetchPageParams): Promise<FetchPageResult>;
+  fetchPage(params: FetchPageParams, source?: ConnectorSource): Promise<FetchPageResult>;
   normalize(record: RawVacancyRecord): NormalizedVacancy;
 }

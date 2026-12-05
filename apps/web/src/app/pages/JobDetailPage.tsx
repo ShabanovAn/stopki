@@ -54,6 +54,18 @@ function salaryLabel(job: {
   return 'Зарплата не указана';
 }
 
+function applicationsWord(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) {
+    return 'отклик';
+  }
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
+    return 'отклика';
+  }
+  return 'откликов';
+}
+
 function formatDate(iso: string | null): string {
   if (!iso) {
     return '—';
@@ -213,6 +225,21 @@ export function JobDetailPage() {
           .filter(Boolean)
           .join(' · ')}
       </p>
+
+      {(data.premium || data.applicationsCount > 0) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {data.premium && (
+            <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[11px] font-medium text-gold">
+              Премиум
+            </span>
+          )}
+          {data.applicationsCount > 0 && (
+            <span className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-ink-muted">
+              {data.applicationsCount} {applicationsWord(data.applicationsCount)} через Стопки
+            </span>
+          )}
+        </div>
+      )}
 
       {data.matchReasons.length > 0 && (
         <div className="mt-4 rounded-2xl border border-emerald/20 bg-emerald/5 px-4 py-3">

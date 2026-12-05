@@ -218,6 +218,10 @@ model Source {
   consecutiveFailures Int          @default(0) @map("consecutive_failures")
   owner               String?
   notes               String?
+  config              Json?
+  trusted             Boolean      @default(false)
+  premium             Boolean      @default(false)
+  scheduleMinutes     Int?         @map("schedule_minutes")
   createdAt           DateTime     @default(now()) @map("created_at")
   updatedAt           DateTime     @updatedAt @map("updated_at")
 
@@ -289,6 +293,7 @@ model Job {
   lastSeenAt           DateTime         @default(now()) @map("last_seen_at")
   lastCheckedAt        DateTime?        @map("last_checked_at")
   status               JobStatus        @default(active)
+  premium              Boolean          @default(false)
   qualityScore         Decimal          @default(0.7) @map("quality_score") @db.Decimal(4, 3)
   contentHash          String?          @map("content_hash")
   dataOrigin           String           @default("live") @map("data_origin")

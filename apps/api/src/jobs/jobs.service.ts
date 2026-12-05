@@ -18,13 +18,14 @@ export class JobsService {
       throw new NotFoundException({ code: 'JOB_NOT_FOUND', message: 'Вакансия не найдена' });
     }
 
-    const [profile, favorite, application] = await Promise.all([
+    const [profile, favorite, application, applicationsCount] = await Promise.all([
       this.prisma.profile.findUnique({ where: { userId } }),
       this.prisma.favorite.findUnique({ where: { userId_jobId: { userId, jobId } } }),
       this.prisma.application.findFirst({
         where: { userId, jobId },
         orderBy: { createdAt: 'desc' },
       }),
+      this.prisma.application.count({ where: { jobId } }),
     ]);
 
     const card = toJobCard(job, profile ? toMatchProfile(profile) : null);
@@ -41,6 +42,8 @@ export class JobsService {
       isFavorite: favorite !== null,
       favoriteNote: favorite?.note ?? null,
       application: application ? toApplicationState(application) : null,
+      premium: job.premium,
+      applicationsCount,
     };
   }
 

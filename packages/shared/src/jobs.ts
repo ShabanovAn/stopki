@@ -51,6 +51,8 @@ export const jobDetailSchema = jobCardSchema.extend({
   isFavorite: z.boolean(),
   favoriteNote: z.string().nullable(),
   application: applicationStateSchema.nullable(),
+  premium: z.boolean().default(false),
+  applicationsCount: z.number().int(),
 });
 
 export type JobDetail = z.infer<typeof jobDetailSchema>;

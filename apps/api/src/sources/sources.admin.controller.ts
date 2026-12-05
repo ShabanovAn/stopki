@@ -1,10 +1,11 @@
-﻿import {
+import {
   Body,
   ConflictException,
   Controller,
   Get,
   NotFoundException,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -20,6 +21,26 @@ const runBody = z.object({
   dryRun: z.boolean().optional(),
   queue: z.boolean().optional(),
 });
+
+const sourceKind = z.enum(['api', 'rss', 'telegram', 'website', 'manual', 'partner']);
+
+const createSourceBody = z.object({
+  slug: z
+    .string()
+    .min(2)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/, 'Только строчные латинские буквы, цифры и дефис'),
+  name: z.string().min(2).max(120),
+  kind: sourceKind,
+  url: z.url().optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
+  trusted: z.boolean().default(false),
+  premium: z.boolean().default(false),
+  scheduleMinutes: z.number().int().min(15).max(1440).optional(),
+  accessBasis: z.string().max(500).optional(),
+});
+
+const updateSourceBody = createSourceBody.partial().omit({ slug: true });
 
 @Controller({ version: '1', path: 'admin' })
 @UseGuards(AdminTokenGuard)
@@ -53,6 +74,10 @@ export class SourcesAdminController {
       lastErrorAt: source.lastErrorAt?.toISOString() ?? null,
       lastError: source.lastError,
       consecutiveFailures: source.consecutiveFailures,
+      trusted: source.trusted,
+      premium: source.premium,
+      scheduleMinutes: source.scheduleMinutes,
+      config: source.config,
       lastRun: source.runs[0]
         ? {
             status: source.runs[0].status,
@@ -80,6 +105,60 @@ export class SourcesAdminController {
       startedAt: run.startedAt.toISOString(),
       finishedAt: run.finishedAt?.toISOString() ?? null,
     }));
+  }
+
+  @Post('sources')
+  async create(@Body() body: unknown) {
+    const input = parseBody(createSourceBody, body);
+    const existing = await this.prisma.source.findUnique({ where: { slug: input.slug } });
+    if (existing) {
+      throw new ConflictException({
+        code: 'SOURCE_EXISTS',
+        message: `Источник со slug «${input.slug}» уже есть`,
+      });
+    }
+
+    const created = await this.prisma.source.create({
+      data: {
+        slug: input.slug,
+        name: input.name,
+        kind: input.kind,
+        status: 'draft',
+        url: input.url ?? null,
+        accessBasis: input.accessBasis ?? null,
+        config: (input.config ?? {}) as never,
+        trusted: input.trusted,
+        premium: input.premium,
+        scheduleMinutes: input.scheduleMinutes ?? null,
+      },
+    });
+
+    return { id: created.id, slug: created.slug, status: created.status };
+  }
+
+  @Patch('sources/:id')
+  async update(@Param('id') id: string, @Body() body: unknown) {
+    const input = parseBody(updateSourceBody, body);
+    const existing = await this.prisma.source.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException({ code: 'SOURCE_NOT_FOUND', message: 'Источник не найден' });
+    }
+
+    const updated = await this.prisma.source.update({
+      where: { id },
+      data: {
+        name: input.name,
+        kind: input.kind,
+        url: input.url,
+        accessBasis: input.accessBasis,
+        config: (input.config ?? undefined) as never,
+        trusted: input.trusted,
+        premium: input.premium,
+        scheduleMinutes: input.scheduleMinutes,
+      },
+    });
+
+    return { id: updated.id, slug: updated.slug, status: updated.status };
   }
 
   @Post('sources/:id/run')

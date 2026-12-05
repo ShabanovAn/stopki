@@ -44,7 +44,9 @@ export class IngestService {
     }
 
     const connector =
-      this.connectors.get(source.slug) ?? findConnectorByHost(this.connectors, source.url);
+      this.connectors.get(source.slug) ??
+      (source.kind === 'telegram' ? this.connectors.get('telegram') : undefined) ??
+      findConnectorByHost(this.connectors, source.url);
     if (!connector) {
       throw new BadRequestException({
         code: 'NO_CONNECTOR',
@@ -57,7 +59,10 @@ export class IngestService {
     const stats: IngestStats = { fetched: 0, created: 0, updated: 0, merged: 0, errors: 0 };
 
     try {
-      const page = await connector.fetchPage({ cursor: readCursor(source.cursor), perPage: DEFAULT_PER_PAGE });
+      const page = await connector.fetchPage(
+        { cursor: readCursor(source.cursor), perPage: DEFAULT_PER_PAGE },
+        { url: source.url, config: source.config },
+      );
       stats.fetched = page.records.length;
 
       for (const record of page.records) {
@@ -90,7 +95,12 @@ export class IngestService {
             continue;
           }
 
-          const outcome = await this.persistVacancy(source.id, source.trustScore, normalized);
+          const outcome = await this.persistVacancy(
+            source.id,
+            source.trustScore,
+            source.premium,
+            normalized,
+          );
           stats[outcome] += 1;
         } catch {
           stats.errors += 1;
@@ -171,6 +181,7 @@ export class IngestService {
   private async persistVacancy(
     sourceId: string,
     trustScore: Prisma.Decimal | number,
+    premium: boolean,
     vacancy: NormalizedVacancy,
   ): Promise<'created' | 'updated' | 'merged'> {
     const fields = {
@@ -241,6 +252,7 @@ export class IngestService {
         ...fields,
         status: 'active',
         qualityScore: trustScore,
+        premium,
         dataOrigin: 'live',
         sources: {
           create: {
