@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Аватары для сети ботов «Стопки»: портфель (вакансии) и стопка со значком портфеля.
  * Запуск: node scripts/brand-avatar-set.mjs
  */
@@ -128,7 +128,7 @@ await render(
   `<ellipse cx="256" cy="300" rx="140" ry="80" fill="#10B981" opacity="0.32" filter="url(#glow)" />
    ${stackSvg()}
    <circle cx="392" cy="392" r="66" fill="#F4FBF7" />
-   <g transform="translate(348 352)">${briefcaseGlyph()}</g>`,
+   <g transform="translate(340 353)">${briefcaseGlyph()}</g>`,
   'stopki-stack-briefcase',
 );
 
@@ -162,7 +162,7 @@ await render(
   `<ellipse cx="256" cy="300" rx="140" ry="80" fill="#10B981" opacity="0.32" filter="url(#glow)" />
    ${stackSvg()}
    <circle cx="392" cy="392" r="66" fill="#F4FBF7" />
-   <g transform="translate(346 350)">${chatGlyph()}</g>`,
+   <g transform="translate(346 349)">${chatGlyph()}</g>`,
   'stopki-stack-chat',
 );
 
@@ -170,6 +170,7 @@ await render(
   `<ellipse cx="256" cy="300" rx="140" ry="80" fill="#10B981" opacity="0.32" filter="url(#glow)" />
    ${stackSvg()}
    <circle cx="392" cy="392" r="66" fill="#F4FBF7" />
-   <g transform="translate(346 348)">${documentGlyph()}</g>`,
+   <g transform="translate(344 346)">${documentGlyph()}</g>`,
   'stopki-stack-document',
 );
+
