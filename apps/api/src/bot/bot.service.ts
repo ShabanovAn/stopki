@@ -1,4 +1,11 @@
-import { Inject, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
@@ -72,8 +79,60 @@ export class BotService {
     return { ok: true };
   }
 
-  private async sendStartButton(reply: StartReply): Promise<void> {
-    try {
+  private webhookUrl(): string {
+    const base = new URL(this.env.WEBAPP_URL).origin;
+    return `${base}/api/v1/bot/webhook/${this.env.BOT_WEBHOOK_SECRET}`;
+  }
+
+  /** Регистрация вебхука из облака: локальная сеть может не достучаться до Telegram. */
+  async registerWebhook(): Promise<{ ok: true; url: string }> {
+    if (!this.configured) {
+      throw new ServiceUnavailableException({
+        code: 'BOT_DISABLED',
+        message: 'Бот не настроен: нужны TELEGRAM_BOT_TOKEN и BOT_WEBHOOK_SECRET',
+      });
+    }
+
+    const url = this.webhookUrl();
+    const response = await this.telegram('setWebhook', {
+      url,
+      allowed_updates: ['message'],
+      drop_pending_updates: true,
+    });
+
+    if (!response.ok) {
+      throw new BadGatewayException({
+        code: 'BOT_WEBHOOK_FAILED',
+        message: 'Telegram не принял вебхук',
+      });
+    }
+
+    return { ok: true, url };
+  }
+
+  async webhookInfo(): Promise<unknown> {
+    if (!this.configured) {
+      throw new ServiceUnavailableException({ code: 'BOT_DISABLED', message: 'Бот не настроен' });
+    }
+    return this.telegram('getWebhookInfo', {});
+  }
+
+  private async telegram(
+    method: string,
+    payload: Record<string, unknown>,
+  ): Promise<{ ok: boolean; result?: unknown; description?: string }> {
+    const response = await fetch(`https://api.telegram.org/bot${this.env.TELEGRAM_BOT_TOKEN}/${method}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
+    });
+
+    const data = (await response.json()) as { ok?: boolean; result?: unknown; description?: string };
+    return { ok: response.ok && data.ok === true, result: data.result, description: data.description };
+  }
+
+  private async sendStartButton(reply: StartReply): Promise<void> {    try {
       const response = await fetch(
         `https://api.telegram.org/bot${this.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
         {

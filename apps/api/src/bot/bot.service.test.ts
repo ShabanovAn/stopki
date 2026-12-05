@@ -78,4 +78,35 @@ describe('BotService', () => {
     ).resolves.toEqual({ ok: true });
     vi.unstubAllGlobals();
   });
+
+  it('регистрирует вебхук через Telegram API', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response('{"ok":true,"result":true}', { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const service = new BotService(env);
+
+    const result = await service.registerWebhook();
+
+    expect(result.url).toBe(`https://stopki.onrender.com/api/v1/bot/webhook/${env.BOT_WEBHOOK_SECRET}`);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain('/setWebhook');
+    expect(JSON.parse(String(init.body))).toEqual(
+      expect.objectContaining({ url: result.url, drop_pending_updates: true }),
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it('сообщает об ошибке, если Telegram отклонил вебхук', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('{"ok":false,"description":"bad"}', { status: 400 })),
+    );
+    const service = new BotService(env);
+
+    await expect(service.registerWebhook()).rejects.toMatchObject({
+      response: expect.objectContaining({ code: 'BOT_WEBHOOK_FAILED' }),
+    });
+    vi.unstubAllGlobals();
+  });
 });
