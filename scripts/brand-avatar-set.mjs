@@ -87,9 +87,9 @@ function briefcase(scale = 1, tx = 0, ty = 0) {
 function briefcaseGlyph() {
   return `<g>
     <path d="M 40 22 V 16 Q 40 8 48 8 H 56 Q 64 8 64 16 V 22"
-      fill="none" stroke="#EAFBF3" stroke-width="7" stroke-linecap="round" />
-    <rect x="16" y="22" width="72" height="48" rx="10" fill="#EAFBF3" />
-    <rect x="46" y="30" width="12" height="8" rx="3" fill="#0B4A34" />
+      fill="none" stroke="#0B1F17" stroke-width="7" stroke-linecap="round" />
+    <rect x="16" y="22" width="72" height="48" rx="10" fill="#0B1F17" />
+    <rect x="46" y="30" width="12" height="8" rx="3" fill="#F4FBF7" />
   </g>`;
 }
 
@@ -123,12 +123,12 @@ await render(
   'stopki-briefcase',
 );
 
-// 2. Стопка со значком портфеля в углу — в стиле A1
+// 2. Стопка со значком портфеля в углу — в стиле A1 (белый кружок, тёмная иконка)
 await render(
   `<ellipse cx="256" cy="300" rx="140" ry="80" fill="#10B981" opacity="0.32" filter="url(#glow)" />
    ${stackSvg()}
-   <circle cx="392" cy="392" r="74" fill="#071510" stroke="#0F7A52" stroke-width="6" />
-   <g transform="translate(340 344)">${briefcaseGlyph()}</g>`,
+   <circle cx="392" cy="392" r="66" fill="#F4FBF7" />
+   <g transform="translate(348 352)">${briefcaseGlyph()}</g>`,
   'stopki-stack-briefcase',
 );
 
@@ -137,4 +137,39 @@ await render(
   `<ellipse cx="256" cy="300" rx="150" ry="86" fill="#10B981" opacity="0.35" filter="url(#glow)" />
    ${stackSvg()}`,
   'stopki-avatar',
+);
+
+function chatGlyph() {
+  return `<g>
+    <path d="M 12 22 Q 12 10 24 10 H 68 Q 80 10 80 22 V 50 Q 80 62 68 62 H 40 L 24 76 V 62 H 24 Q 12 62 12 50 Z"
+      fill="#0B1F17" />
+    <circle cx="30" cy="36" r="5" fill="#F4FBF7" />
+    <circle cx="46" cy="36" r="5" fill="#F4FBF7" />
+    <circle cx="62" cy="36" r="5" fill="#F4FBF7" />
+  </g>`;
+}
+
+function documentGlyph() {
+  return `<g>
+    <path d="M 18 10 H 58 L 78 30 V 82 H 18 Z" fill="#0B1F17" />
+    <path d="M 58 10 V 30 H 78" fill="#F4FBF7" />
+    <rect x="30" y="42" width="34" height="6" rx="3" fill="#F4FBF7" />
+    <rect x="30" y="56" width="24" height="6" rx="3" fill="#F4FBF7" />
+  </g>`;
+}
+
+await render(
+  `<ellipse cx="256" cy="300" rx="140" ry="80" fill="#10B981" opacity="0.32" filter="url(#glow)" />
+   ${stackSvg()}
+   <circle cx="392" cy="392" r="66" fill="#F4FBF7" />
+   <g transform="translate(346 350)">${chatGlyph()}</g>`,
+  'stopki-stack-chat',
+);
+
+await render(
+  `<ellipse cx="256" cy="300" rx="140" ry="80" fill="#10B981" opacity="0.32" filter="url(#glow)" />
+   ${stackSvg()}
+   <circle cx="392" cy="392" r="66" fill="#F4FBF7" />
+   <g transform="translate(346 348)">${documentGlyph()}</g>`,
+  'stopki-stack-document',
 );
