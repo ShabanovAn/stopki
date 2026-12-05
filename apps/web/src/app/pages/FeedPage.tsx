@@ -105,15 +105,15 @@ export function FeedPage() {
             />
           </div>
 
-          <div className="mt-5 flex items-start justify-center gap-10">
+          <div className="mt-5 flex items-start justify-center gap-12">
             <div className="flex flex-col items-center gap-2">
               <button
                 type="button"
                 onClick={() => setFlyDirection('skip')}
                 aria-label="Пропустить вакансию"
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/5 text-ink-muted transition-transform active:scale-95"
+                className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-white/5 text-ink-muted transition-transform active:scale-95"
               >
-                <Icon name="x" size={22} />
+                <Icon name="x" size={24} />
               </button>
               <span className="text-[11px] text-ink-muted">Пропустить</span>
             </div>
@@ -123,9 +123,9 @@ export function FeedPage() {
                 type="button"
                 onClick={() => setFlyDirection('save')}
                 aria-label="Сохранить вакансию"
-                className="flex h-[68px] w-[68px] items-center justify-center rounded-full bg-emerald text-bg shadow-[0_10px_30px_rgba(0,201,130,0.35)] transition-transform active:scale-95"
+                className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald text-bg shadow-[0_10px_30px_rgba(0,201,130,0.35)] transition-transform active:scale-95"
               >
-                <Icon name="heart" size={28} filled />
+                <Icon name="stack" size={26} />
               </button>
               <span className="text-[11px] text-ink-muted">Сохранить</span>
             </div>
