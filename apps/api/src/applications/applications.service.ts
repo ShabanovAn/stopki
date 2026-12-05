@@ -11,18 +11,23 @@ import type {
   ApplyInput,
   ApplyResult,
 } from '@stopki/shared';
-import type { Application } from '@prisma/client';
+import type { Application, ApplicationChannel, ApplicationStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.module';
 import { canConfirmManually, initialStatus, resolveChannel } from './policy';
+
+const USER_STATUSES: ApplicationStatus[] = ['viewed', 'invited', 'rejected', 'cancelled'];
 
 export function toApplicationState(application: Application): ApplicationState {
   return {
     id: application.id,
     channel: application.channel,
     status: application.status,
+    resumeId: application.resumeId,
+    coverLetterId: application.coverLetterId,
     createdAt: application.createdAt.toISOString(),
     confirmedAt: application.confirmedAt?.toISOString() ?? null,
     confirmationSource: application.confirmationSource ?? null,
+    employerViewedAt: application.employerViewedAt?.toISOString() ?? null,
   };
 }
 
@@ -58,6 +63,23 @@ export class ApplicationsService {
       });
     }
 
+    const [resume, letter] = await Promise.all([
+      input.resumeId
+        ? this.prisma.resume.findFirst({ where: { id: input.resumeId, userId } })
+        : Promise.resolve(null),
+      input.coverLetterId
+        ? this.prisma.coverLetter.findFirst({ where: { id: input.coverLetterId, userId } })
+        : Promise.resolve(null),
+    ]);
+
+    if (input.resumeId && !resume) {
+      throw new NotFoundException({ code: 'RESUME_NOT_FOUND', message: 'Резюме не найдено' });
+    }
+    if (input.coverLetterId && !letter) {
+      throw new NotFoundException({ code: 'COVER_LETTER_NOT_FOUND', message: 'Письмо не найдено' });
+    }
+
+    const letterText = input.coverLetter ?? letter?.text ?? null;
     const status = initialStatus(channel);
     const isConfirmed = channel === 'internal';
     const now = new Date();
@@ -79,15 +101,23 @@ export class ApplicationsService {
           jobId,
           channel,
           status,
-          coverLetter: input.coverLetter ?? null,
+          coverLetter: letterText,
+          resumeId: input.resumeId ?? null,
+          coverLetterId: input.coverLetterId ?? null,
+          sourceUrl: channel === 'external_redirect' ? redirectUrl : null,
           redirectUrl,
+          redirectedAt: channel === 'external_redirect' ? now : null,
           confirmedAt: isConfirmed ? now : null,
           confirmationSource: isConfirmed ? 'platform' : null,
         },
         update: {
           status,
-          coverLetter: input.coverLetter ?? existing?.coverLetter ?? null,
+          coverLetter: letterText ?? existing?.coverLetter ?? null,
+          resumeId: input.resumeId ?? existing?.resumeId ?? null,
+          coverLetterId: input.coverLetterId ?? existing?.coverLetterId ?? null,
+          sourceUrl: channel === 'external_redirect' ? redirectUrl : null,
           redirectUrl,
+          redirectedAt: channel === 'external_redirect' ? now : existing?.redirectedAt ?? null,
           confirmedAt: isConfirmed ? now : (existing?.confirmedAt ?? null),
           confirmationSource: isConfirmed ? 'platform' : (existing?.confirmationSource ?? null),
         },
@@ -154,15 +184,76 @@ export class ApplicationsService {
     return toApplicationState(updated);
   }
 
-  async list(userId: string): Promise<ApplicationsResponse> {
+  async updateExternalStatus(
+    userId: string,
+    applicationId: string,
+    status: ApplicationStatus,
+  ): Promise<ApplicationState> {
+    if (!USER_STATUSES.includes(status)) {
+      throw new BadRequestException({
+        code: 'STATUS_NOT_ALLOWED',
+        message: 'Пользователь может ставить только viewed, invited, rejected или cancelled',
+      });
+    }
+
+    const application = await this.prisma.application.findUnique({ where: { id: applicationId } });
+    if (!application || application.userId !== userId) {
+      throw new NotFoundException({ code: 'APPLICATION_NOT_FOUND', message: 'Отклик не найден' });
+    }
+
+    if (application.channel !== 'external_redirect') {
+      throw new BadRequestException({
+        code: 'EXTERNAL_ONLY',
+        message: 'Статусы внешнего отклика меняет только пользователь',
+      });
+    }
+
+    if (application.status === status) {
+      return toApplicationState(application);
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.application.update({ where: { id: applicationId }, data: { status } });
+      await tx.applicationEvent.create({
+        data: {
+          applicationId,
+          fromStatus: application.status,
+          toStatus: status,
+          note: 'Пользователь обновил статус внешнего отклика',
+        },
+      });
+      return saved;
+    });
+
+    return toApplicationState(updated);
+  }
+
+  async list(
+    userId: string,
+    filters: { type?: 'internal' | 'external'; status?: ApplicationStatus } = {},
+  ): Promise<ApplicationsResponse> {
+    const where = {
+      userId,
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.type === 'internal'
+        ? { channel: 'internal' as ApplicationChannel }
+        : filters.type === 'external'
+          ? { channel: 'external_redirect' as ApplicationChannel }
+          : {}),
+    };
+
     const [rows, total] = await Promise.all([
       this.prisma.application.findMany({
-        where: { userId },
-        include: { job: { select: { title: true, companyName: true } } },
+        where,
+        include: {
+          job: { select: { title: true, companyName: true } },
+          resume: { select: { title: true } },
+          coverLetterRef: { select: { title: true } },
+        },
         orderBy: { createdAt: 'desc' },
         take: 100,
       }),
-      this.prisma.application.count({ where: { userId } }),
+      this.prisma.application.count({ where }),
     ]);
 
     const items: ApplicationItem[] = rows.map((row) => ({
@@ -171,6 +262,9 @@ export class ApplicationsService {
       jobTitle: row.job.title,
       company: row.job.companyName,
       coverLetter: row.coverLetter,
+      resumeTitle: row.resume?.title ?? null,
+      coverLetterTitle: row.coverLetterRef?.title ?? null,
+      sourceUrl: row.sourceUrl,
     }));
 
     return { items, total };

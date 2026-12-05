@@ -49,6 +49,7 @@ model User {
   favorites    Favorite[]
   applications Application[]
   companyMembers CompanyMember[]
+  coverLetters CoverLetter[]
   resumes      Resume[]
   aiRuns       AiRun[]
 
@@ -270,6 +271,8 @@ model Job {
   title                String
   titleNormalized      String           @map("title_normalized")
   companyName          String           @map("company_name")
+  contactTelegram      String?          @map("contact_telegram")
+  contactEmail         String?          @map("contact_email")
   description          String
   salaryMin            Int?             @map("salary_min")
   salaryMax            Int?             @map("salary_max")
@@ -382,6 +385,10 @@ enum ApplicationStatus {
   redirected
   sent
   responded
+  viewed
+  invited
+  rejected
+  hired
   closed
   cancelled
 }
@@ -393,19 +400,42 @@ model Application {
   channel            ApplicationChannel
   status             ApplicationStatus  @default(draft)
   coverLetter        String?            @map("cover_letter")
+  resumeId           String?            @map("resume_id") @db.Uuid
+  coverLetterId      String?            @map("cover_letter_id") @db.Uuid
+  sourceUrl          String?            @map("source_url")
   redirectUrl        String?            @map("redirect_url")
+  redirectedAt       DateTime?          @map("redirected_at")
   confirmedAt        DateTime?          @map("confirmed_at")
   confirmationSource String?            @map("confirmation_source")
+  employerViewedAt   DateTime?          @map("employer_viewed_at")
   createdAt          DateTime           @default(now()) @map("created_at")
   updatedAt          DateTime           @updatedAt @map("updated_at")
 
-  user   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  job    Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  events ApplicationEvent[]
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job          Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  resume       Resume?            @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  coverLetterRef CoverLetter?     @relation(fields: [coverLetterId], references: [id], onDelete: SetNull)
+  events       ApplicationEvent[]
 
   @@unique([userId, jobId, channel])
   @@index([userId, createdAt])
+  @@index([jobId, status])
   @@map("applications")
+}
+
+model CoverLetter {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  title     String
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@index([userId, updatedAt])
+  @@map("cover_letters")
 }
 
 model ApplicationEvent {
@@ -496,6 +526,7 @@ model Resume {
 
   user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   versions ResumeVersion[]
+  applications Application[]
 
   @@index([userId])
   @@map("resumes")

@@ -1,4 +1,10 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type {
   EmployerApplication,
   EmployerApplications,
@@ -244,6 +250,54 @@ export class EmployerJobsService {
     }));
 
     return { items, total: items.length };
+  }
+
+  async updateApplicationStatus(
+    userId: string,
+    applicationId: string,
+    status: 'viewed' | 'invited' | 'rejected' | 'hired',
+  ): Promise<{ id: string; status: string }> {
+    const application = await this.prisma.application.findUnique({
+      where: { id: applicationId },
+      select: { id: true, jobId: true, channel: true, status: true },
+    });
+
+    if (!application) {
+      throw new NotFoundException({ code: 'APPLICATION_NOT_FOUND', message: 'Отклик не найден' });
+    }
+
+    await this.requireJob(userId, application.jobId);
+
+    if (application.channel !== 'internal') {
+      throw new BadRequestException({
+        code: 'EXTERNAL_APPLICATION',
+        message: 'Статус внешнего отклика ставит только соискатель',
+      });
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.application.update({
+        where: { id: applicationId },
+        data: {
+          status,
+          employerViewedAt:
+            status === 'viewed' ? new Date() : undefined,
+        },
+      });
+
+      await tx.applicationEvent.create({
+        data: {
+          applicationId,
+          fromStatus: application.status,
+          toStatus: status,
+          note: 'Работодатель обновил статус отклика',
+        },
+      });
+
+      return saved;
+    });
+
+    return { id: updated.id, status: updated.status };
   }
 
   async events(userId: string, jobId: string): Promise<JobEvents> {

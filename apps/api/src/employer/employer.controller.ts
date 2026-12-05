@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { createCompanySchema, vacancyInputSchema, moderationDecisionSchema } from '@stopki/shared';
+import { z } from 'zod';
+import {
+  createCompanySchema,
+  employerStatuses,
+  moderationDecisionSchema,
+  vacancyInputSchema,
+} from '@stopki/shared';
 import { CurrentUser, JwtAuthGuard } from '../auth/auth.guards';
 import type { AccessTokenPayload } from '../auth/token.service';
 import { AdminTokenGuard } from '../common/admin-token.guard';
@@ -7,6 +13,8 @@ import { parseBody } from '../common/parse-body';
 import { CompaniesService } from './companies.service';
 import { EmployerJobsService } from './employer-jobs.service';
 import { ModerationService } from './moderation.service';
+
+const applicationStatusBody = z.object({ status: z.enum(employerStatuses) });
 
 @Controller({ version: '1', path: 'employer' })
 @UseGuards(JwtAuthGuard)
@@ -66,6 +74,16 @@ export class EmployerController {
   @Get('jobs/:id/events')
   events(@Param('id') id: string, @CurrentUser() auth: AccessTokenPayload) {
     return this.jobs.events(auth.sub, id);
+  }
+
+  @Patch('applications/:id/status')
+  updateApplicationStatus(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @CurrentUser() auth: AccessTokenPayload,
+  ) {
+    const input = parseBody(applicationStatusBody, body);
+    return this.jobs.updateApplicationStatus(auth.sub, id, input.status);
   }
 }
 
