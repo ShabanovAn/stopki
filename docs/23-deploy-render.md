@@ -41,12 +41,22 @@ start: pnpm --filter @stopki/api db:deploy && node apps/api/dist/main.js
 
 ## Вход в Mini App
 
-BotFather: `/mybots` → `stopki_job_bot` → **Bot Settings → Menu Button → Configure menu button** →
-URL `https://stopki.onrender.com/`, текст «Найти работу». После этого у бота появится
-Main Mini App и ссылка `t.me/stopki_job_bot/app`.
+Основной путь — вебхук бота: пользователь открывает @stopki_job_bot, отправляет `/start`
+и получает сообщение с inline-кнопкой **«Найти работу»**, открывающей Mini App.
+
+- Вебхук: `POST /api/v1/bot/webhook/:secret`, секрет в пути сравнивается constant-time.
+- Регистрация из облака: `POST /api/v1/admin/bot/webhook` с `X-Admin-Token` — Telegram API
+  вызывает сам Render, потому что из локальной сети `api.telegram.org` недоступен.
+- Проверка: `GET /api/v1/admin/bot/webhook` → `has_custom_certificate false`,
+  `pending_update_count 0`, `url` указывает на наш вебхук.
+
+BotFather (опционально): `/mybots` → `stopki_job_bot` → **Bot Settings → Menu Button →
+Configure menu button** → URL `https://stopki.onrender.com/`, текст «Найти работу».
+После этого появится постоянная кнопка и ссылка `t.me/stopki_job_bot/app`.
 
 Через Bot API `setChatMenuButton` кнопка не закрепилась: бот отвечает
-`has_main_web_app: false`, пока Mini App не настроен в BotFather.
+`has_main_web_app: false`, пока Mini App не настроен в BotFather. Поэтому вход через `/start`
+сделан основным.
 
 ## Ограничения текущего стенда
 
