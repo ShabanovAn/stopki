@@ -42,7 +42,7 @@ export function buildSearchWhere(filters: SearchFilters, demoMode: boolean): Pri
   }
 
   if (filters.days !== null) {
-    parts.push(Prisma.sql`published_at >= now() - make_interval(days => ${filters.days})`);
+    parts.push(Prisma.sql`published_at >= now() - make_interval(days => ${filters.days}::int)`);
   }
 
   if (filters.country !== null) {
