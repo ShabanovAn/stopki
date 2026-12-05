@@ -11,6 +11,8 @@ const rawEnvSchema = z.object({
   SERVE_WEB: z.enum(['true', 'false']).default('false'),
   WEB_DIST: z.string().default('apps/web/dist'),
   TELEGRAM_BOT_TOKEN: z.string().min(20, 'Слишком короткий bot token').optional(),
+  BOT_WEBHOOK_SECRET: z.string().min(16, 'BOT_WEBHOOK_SECRET минимум 16 символов').optional(),
+  WEBAPP_URL: z.url().default('https://stopki.onrender.com/'),
   DEV_AUTH_SECRET: z.string().min(16, 'DEV_AUTH_SECRET минимум 16 символов').optional(),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET минимум 32 символа'),
   ACCESS_TTL_SEC: z.coerce.number().int().min(60).max(86_400).default(900),

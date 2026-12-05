@@ -3,6 +3,7 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AiModule } from './ai/ai.module';
 import { ApplicationsModule } from './applications/applications.module';
 import { AuthModule } from './auth/auth.module';
+import { BotModule } from './bot/bot.module';
 import { AppConfigModule } from './config/config.module';
 import { FavoritesModule } from './favorites/favorites.module';
 import { FeedModule } from './feed/feed.module';
@@ -38,6 +39,7 @@ import { SourcesModule } from './sources/sources.module';
     AiModule,
     EntitlementsModule,
     MetricsModule,
+    BotModule,
   ],
   providers: [{ provide: APP_INTERCEPTOR, useClass: MetricsInterceptor }],
 })
