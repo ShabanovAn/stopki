@@ -139,6 +139,21 @@ export class BotService {
     return { ok: true };
   }
 
+  /** Кнопка меню в чате: open app на нашем домене. */
+  async setMenuButton(): Promise<unknown> {
+    return this.telegram('setChatMenuButton', {
+      menu_button: {
+        type: 'web_app',
+        text: 'Найти работу',
+        web_app: { url: this.env.WEBAPP_URL },
+      },
+    });
+  }
+
+  async menuButton(): Promise<unknown> {
+    return this.telegram('getChatMenuButton', {});
+  }
+
   private async telegram(
     method: string,
     payload: Record<string, unknown>,

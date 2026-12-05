@@ -41,4 +41,14 @@ export class BotAdminController {
     const input = parseBody(sendBody, body);
     return this.bot.sendStartTo(input.chatId);
   }
+
+  @Post('menu')
+  setMenu() {
+    return this.bot.setMenuButton();
+  }
+
+  @Get('menu')
+  menu() {
+    return this.bot.menuButton();
+  }
 }
