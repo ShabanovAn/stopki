@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Круглые аватары ботов: прозрачный фон, тёмный круг с ободком, стопка и значок.
  * Запуск: node scripts/brand-avatar-round.mjs
  */
@@ -89,13 +89,23 @@ function documentGlyph() {
   </g>`;
 }
 
-function avatar({ badge, glyph }) {
+function inscription() {
+  return `<g transform="translate(256 242) scale(1 0.58)">
+    <text x="0" y="2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+      font-weight="700" font-size="40" letter-spacing="1" fill="#8AF7CE" opacity="0.5">Стопки</text>
+    <text x="0" y="0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+      font-weight="700" font-size="40" letter-spacing="1" fill="#0A3B2A">Стопки</text>
+  </g>`;
+}
+
+function avatar({ badge, glyph, text = false }) {
   return `<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
     ${defs}
     <g clip-path="url(#discClip)">
       <circle cx="256" cy="256" r="248" fill="url(#disc)" />
       <ellipse cx="256" cy="290" rx="150" ry="80" fill="#10B981" opacity="0.28" filter="url(#glow)" />
       <g transform="translate(256 286) scale(0.98) translate(-256 -282)">${stack}</g>
+      ${text ? inscription() : ''}
       ${
         badge
           ? `<circle cx="370" cy="374" r="66" fill="#F4FBF7" />
@@ -138,5 +148,20 @@ await render(
   avatar({ badge: true, glyph: { markup: documentGlyph(), tx: 322, ty: 328 } }),
   'bot-round-resume',
 );
+
+await render(avatar({ badge: false, text: true }), 'bot-round-candidates-embossed');
+await render(
+  avatar({ badge: true, glyph: { markup: briefcaseGlyph(), tx: 318, ty: 335 }, text: true }),
+  'bot-round-vacancies-embossed',
+);
+await render(
+  avatar({ badge: true, glyph: { markup: chatGlyph(), tx: 324, ty: 331 }, text: true }),
+  'bot-round-support-embossed',
+);
+await render(
+  avatar({ badge: true, glyph: { markup: documentGlyph(), tx: 322, ty: 328 }, text: true }),
+  'bot-round-resume-embossed',
+);
+
 
 

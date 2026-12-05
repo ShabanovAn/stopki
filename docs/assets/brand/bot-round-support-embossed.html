@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8" /><style>
+    html, body { margin: 0; width: 512px; height: 512px; background: transparent; }
+    svg { display: block; }
+  </style></head><body><svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    
+<defs>
+  <radialGradient id="disc" cx="50%" cy="40%" r="65%">
+    <stop offset="0%" stop-color="#0B2A1E" />
+    <stop offset="60%" stop-color="#08160F" />
+    <stop offset="100%" stop-color="#050B08" />
+  </radialGradient>
+  <linearGradient id="topBright" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#5CF2B4" />
+    <stop offset="55%" stop-color="#2ED596" />
+    <stop offset="100%" stop-color="#17B979" />
+  </linearGradient>
+  <linearGradient id="topMid" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#43DDA0" />
+    <stop offset="100%" stop-color="#14A76C" />
+  </linearGradient>
+  <linearGradient id="topDim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2CBE87" />
+    <stop offset="100%" stop-color="#0E8659" />
+  </linearGradient>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="20" result="blur" />
+    <feColorMatrix in="blur" type="matrix"
+      values="0 0 0 0 0.12  0 0 0 0 0.85  0 0 0 0 0.58  0 0 0 0.5 0" />
+  </filter>
+  <clipPath id="discClip"><circle cx="256" cy="256" r="248" /></clipPath>
+</defs>
+    <g clip-path="url(#discClip)">
+      <circle cx="256" cy="256" r="248" fill="url(#disc)" />
+      <ellipse cx="256" cy="290" rx="150" ry="80" fill="#10B981" opacity="0.28" filter="url(#glow)" />
+      <g transform="translate(256 286) scale(0.98) translate(-256 -282)"><g stroke-linejoin="round" stroke-width="16">
+      <path d="M 140 332 L 256 380 L 256 410 L 140 362 Z" fill="#083f2c" stroke="#083f2c" />
+      <path d="M 372 332 L 256 380 L 256 410 L 372 362 Z" fill="#062f21" stroke="#062f21" />
+      <path d="M 256 284 L 372 332 L 256 380 L 140 332 Z" fill="url(#topDim)" stroke="url(#topDim)" />
+    </g>
+<g stroke-linejoin="round" stroke-width="16">
+      <path d="M 140 284 L 256 332 L 256 362 L 140 314 Z" fill="#0a5a3d" stroke="#0a5a3d" />
+      <path d="M 372 284 L 256 332 L 256 362 L 372 314 Z" fill="#073f2b" stroke="#073f2b" />
+      <path d="M 256 236 L 372 284 L 256 332 L 140 284 Z" fill="url(#topMid)" stroke="url(#topMid)" />
+    </g>
+<g stroke-linejoin="round" stroke-width="16">
+      <path d="M 140 236 L 256 284 L 256 314 L 140 266 Z" fill="#0f7a52" stroke="#0f7a52" />
+      <path d="M 372 236 L 256 284 L 256 314 L 372 266 Z" fill="#0a5a3d" stroke="#0a5a3d" />
+      <path d="M 256 188 L 372 236 L 256 284 L 140 236 Z" fill="url(#topBright)" stroke="url(#topBright)" />
+    </g></g>
+      <g transform="translate(256 242) scale(1 0.58)">
+    <text x="0" y="2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+      font-weight="700" font-size="40" letter-spacing="1" fill="#8AF7CE" opacity="0.5">Стопки</text>
+    <text x="0" y="0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+      font-weight="700" font-size="40" letter-spacing="1" fill="#0A3B2A">Стопки</text>
+  </g>
+      <circle cx="370" cy="374" r="66" fill="#F4FBF7" />
+             <g transform="translate(324 331)"><g>
+    <path d="M 12 22 Q 12 10 24 10 H 68 Q 80 10 80 22 V 50 Q 80 62 68 62 H 40 L 24 76 V 62 H 24 Q 12 62 12 50 Z"
+      fill="#0B1F17" />
+    <circle cx="30" cy="36" r="5" fill="#F4FBF7" />
+    <circle cx="46" cy="36" r="5" fill="#F4FBF7" />
+    <circle cx="62" cy="36" r="5" fill="#F4FBF7" />
+  </g></g>
+    </g>
+    <circle cx="256" cy="256" r="248" fill="none" stroke="#123B2B" stroke-width="4" />
+  </svg></body></html>
