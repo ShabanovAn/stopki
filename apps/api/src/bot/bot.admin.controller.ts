@@ -1,6 +1,10 @@
-import { Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { z } from 'zod';
 import { AdminTokenGuard } from '../common/admin-token.guard';
+import { parseBody } from '../common/parse-body';
 import { BotService } from './bot.service';
+
+const sendBody = z.object({ chatId: z.union([z.number().int(), z.string()]) });
 
 @Controller({ version: '1', path: 'admin/bot' })
 @UseGuards(AdminTokenGuard)
@@ -15,5 +19,26 @@ export class BotAdminController {
   @Get('webhook')
   info() {
     return this.bot.webhookInfo();
+  }
+
+  @Get('me')
+  me() {
+    return this.bot.me();
+  }
+
+  @Post('webhook/delete')
+  deleteWebhook() {
+    return this.bot.deleteWebhook();
+  }
+
+  @Get('updates')
+  updates() {
+    return this.bot.updates();
+  }
+
+  @Post('send-start')
+  sendStart(@Body() body: unknown) {
+    const input = parseBody(sendBody, body);
+    return this.bot.sendStartTo(input.chatId);
   }
 }

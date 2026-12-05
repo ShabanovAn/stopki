@@ -117,6 +117,28 @@ export class BotService {
     return this.telegram('getWebhookInfo', {});
   }
 
+  async me(): Promise<unknown> {
+    return this.telegram('getMe', {});
+  }
+
+  async deleteWebhook(): Promise<unknown> {
+    return this.telegram('deleteWebhook', { drop_pending_updates: false });
+  }
+
+  async updates(): Promise<unknown> {
+    return this.telegram('getUpdates', { limit: 20, timeout: 0, allowed_updates: ['message'] });
+  }
+
+  async sendStartTo(chatId: number | string): Promise<unknown> {
+    const reply: StartReply = {
+      chatId,
+      text: 'Стопки — вакансии в один свайп. Нажмите кнопку, чтобы открыть приложение.',
+      url: this.env.WEBAPP_URL,
+    };
+    await this.sendStartButton(reply);
+    return { ok: true };
+  }
+
   private async telegram(
     method: string,
     payload: Record<string, unknown>,
