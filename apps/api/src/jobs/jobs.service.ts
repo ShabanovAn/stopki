@@ -47,7 +47,9 @@ export class JobsService {
     };
   }
 
-  async verify(jobId: string): Promise<{ verified: boolean; httpStatus: number | null }> {
+  async verify(
+    jobId: string,
+  ): Promise<{ verified: boolean; httpStatus: number | null; outcome: 'verified' | 'failed' | 'unknown' }> {
     const job = await this.prisma.job.findUnique({
       where: { id: jobId },
       include: { sources: { orderBy: { isPrimary: 'desc' } } },
@@ -59,6 +61,7 @@ export class JobsService {
 
     let verified = job.ownerType === 'platform';
     let httpStatus: number | null = null;
+    let outcome: 'verified' | 'failed' | 'unknown' = verified ? 'verified' : 'unknown';
 
     const url = job.sources[0]?.url ?? null;
     if (!verified && url) {
@@ -80,8 +83,20 @@ export class JobsService {
         }
 
         httpStatus = response.status;
-        verified = response.status < 400;
+        // 401/403/429/460 — источники блокируют ботов; это не доказывает, что ссылка битая.
+        const blocked = [401, 403, 405, 429, 460];
+        if (blocked.includes(response.status)) {
+          outcome = 'unknown';
+          verified = job.verified;
+        } else if (response.status < 400) {
+          outcome = 'verified';
+          verified = true;
+        } else {
+          outcome = 'failed';
+          verified = false;
+        }
       } catch {
+        outcome = 'failed';
         verified = false;
       }
     }
@@ -91,7 +106,7 @@ export class JobsService {
       data: { verified, lastCheckedAt: new Date() },
     });
 
-    return { verified: updated.verified, httpStatus };
+    return { verified: updated.verified, httpStatus, outcome };
   }
 
   async recordView(userId: string, jobId: string): Promise<{ ok: true }> {
