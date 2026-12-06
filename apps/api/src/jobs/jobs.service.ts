@@ -44,6 +44,8 @@ export class JobsService {
       application: application ? toApplicationState(application) : null,
       premium: job.premium,
       applicationsCount,
+      contactTelegram: job.ownerType === 'platform' ? job.contactTelegram : null,
+      contactEmail: job.ownerType === 'platform' ? job.contactEmail : null,
     };
   }
 
@@ -124,3 +126,4 @@ export class JobsService {
     return { ok: true };
   }
 }
+

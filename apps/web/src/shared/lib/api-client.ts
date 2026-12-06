@@ -65,11 +65,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const useAuth = options.auth !== false;
 
   const send = async (): Promise<Response> => {
+    const isFormData = options.body instanceof FormData;
     const headers: Record<string, string> = {
       accept: 'application/json',
       ...options.headers,
     };
-    if (options.body !== undefined) {
+    if (options.body !== undefined && !isFormData) {
       headers['content-type'] = 'application/json';
     }
     if (useAuth) {
@@ -82,7 +83,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     return fetch(`${API_BASE}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.body === undefined
+          ? undefined
+          : isFormData
+            ? (options.body as FormData)
+            : JSON.stringify(options.body),
     });
   };
 

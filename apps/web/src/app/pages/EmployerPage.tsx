@@ -59,6 +59,8 @@ export function EmployerPage() {
   const [employmentType, setEmploymentType] = useState<EmploymentType>('full_time');
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>('middle');
   const [skills, setSkills] = useState('');
+  const [contactTelegram, setContactTelegram] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
   const [message, setMessage] = useState<string | null>(null);
 
   if (employer.isPending) {
@@ -102,6 +104,8 @@ export function EmployerPage() {
           .split(',')
           .map((skill) => skill.trim())
           .filter(Boolean),
+        contactTelegram: contactTelegram.trim() || undefined,
+        contactEmail: contactEmail.trim() || undefined,
       },
       {
         onSuccess: () => {
@@ -112,6 +116,8 @@ export function EmployerPage() {
           setSalaryMax('');
           setCity('');
           setSkills('');
+          setContactTelegram('');
+          setContactEmail('');
           setMessage('Вакансия отправлена на модерацию');
         },
         onError: (error) => setMessage(error instanceof ApiError ? error.message : 'Не удалось создать вакансию'),
@@ -299,6 +305,22 @@ export function EmployerPage() {
                     placeholder="React, TypeScript, CSS"
                   />
                 </Field>
+                <div className="flex gap-2">
+                  <Field label="Telegram для связи">
+                    <TextInput
+                      value={contactTelegram}
+                      onChange={(event) => setContactTelegram(event.target.value)}
+                      placeholder="@hr_manager"
+                    />
+                  </Field>
+                  <Field label="Email для связи">
+                    <TextInput
+                      value={contactEmail}
+                      onChange={(event) => setContactEmail(event.target.value)}
+                      placeholder="hr@company.ru"
+                    />
+                  </Field>
+                </div>
 
                 {message && <p className="text-[12px] text-emerald-light">{message}</p>}
 

@@ -57,6 +57,23 @@ export function useAddVersion(resumeId: string) {
   });
 }
 
+export function useUploadResumeFile(resumeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => {
+      const form = new FormData();
+      form.append('file', file);
+      return apiRequest<{ file: { fileName: string }; version: ResumeVersion }>(
+        `/resumes/${resumeId}/files`,
+        { method: 'POST', body: form },
+      );
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['resumes'] });
+    },
+  });
+}
+
 export function useAiTool() {
   const queryClient = useQueryClient();
 

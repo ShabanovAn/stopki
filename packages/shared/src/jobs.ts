@@ -53,6 +53,8 @@ export const jobDetailSchema = jobCardSchema.extend({
   application: applicationStateSchema.nullable(),
   premium: z.boolean().default(false),
   applicationsCount: z.number().int(),
+  contactTelegram: z.string().nullable(),
+  contactEmail: z.string().nullable(),
 });
 
 export type JobDetail = z.infer<typeof jobDetailSchema>;

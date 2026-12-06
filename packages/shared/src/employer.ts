@@ -47,6 +47,8 @@ export const vacancyInputSchema = z
     employmentType: z.enum(employmentTypes).default('full_time'),
     experienceLevel: z.enum(experienceLevels).default('middle'),
     skills: z.array(z.string().trim().min(1).max(60)).max(MAX_SKILLS).default([]),
+    contactTelegram: z.string().trim().max(100).optional(),
+    contactEmail: z.email().max(200).optional(),
   })
   .refine(
     (value) =>

@@ -246,6 +246,29 @@ export function JobDetailPage() {
         </div>
       )}
 
+      {data.ownerType === 'platform' && (data.contactTelegram || data.contactEmail) && (
+        <div className="mt-4 rounded-2xl border border-emerald/20 bg-emerald/5 px-4 py-3">
+          <p className="text-[12px] font-medium text-emerald-light">Контакты работодателя</p>
+          <div className="mt-1.5 space-y-1 text-[13px]">
+            {data.contactTelegram && (
+              <a
+                href={`https://t.me/${data.contactTelegram.replace(/^@/, '')}`}
+                target="_blank"
+                rel="noreferrer"
+                className="block text-ink"
+              >
+                {data.contactTelegram}
+              </a>
+            )}
+            {data.contactEmail && (
+              <a href={`mailto:${data.contactEmail}`} className="block text-ink">
+                {data.contactEmail}
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
       {data.matchReasons.length > 0 && (
         <div className="mt-4 rounded-2xl border border-emerald/20 bg-emerald/5 px-4 py-3">
           <p className="text-[12px] font-medium text-emerald-light">Почему подходит</p>

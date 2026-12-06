@@ -8,6 +8,7 @@ import {
   useCreateResume,
   useResumeDetail,
   useResumes,
+  useUploadResumeFile,
 } from '../../features/ai/useAi';
 import { ApiError } from '../../shared/lib/api-client';
 import { Badge, Button, EmptyState, ErrorState, Field, SkeletonCard, TextInput } from '../../shared/ui';
@@ -40,6 +41,7 @@ export function AiPage() {
   const resume = resumes.data?.items[0] ?? null;
   const detail = useResumeDetail(resume?.id ?? null);
   const addVersion = useAddVersion(resume?.id ?? '');
+  const uploadFile = useUploadResumeFile(resume?.id ?? '');
 
   const [title, setTitle] = useState('Основное резюме');
   const [draftText, setDraftText] = useState('');
@@ -86,6 +88,17 @@ export function AiPage() {
         onError: (error: unknown) => setMessage(errorText(error)),
       },
     );
+  };
+
+  const uploadResume = (file: File): void => {
+    setMessage(null);
+    uploadFile.mutate(file, {
+      onSuccess: (data) => {
+        setDraftText(data.version.text);
+        setMessage(`Файл «${data.file.fileName}» загружен, текст извлечён`);
+      },
+      onError: (error: unknown) => setMessage(errorText(error)),
+    });
   };
 
   const runParse = (): void => {
@@ -215,10 +228,30 @@ export function AiPage() {
               <Button variant="secondary" size="m" onClick={saveVersion} loading={addVersion.isPending}>
                 Новая версия
               </Button>
+              <label
+                className={`flex cursor-pointer items-center rounded-xl border border-white/10 px-4 py-2 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink ${
+                  uploadFile.isPending ? 'pointer-events-none opacity-60' : ''
+                }`}
+              >
+                <input
+                  type="file"
+                  accept=".pdf,.docx,.txt"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      uploadResume(file);
+                    }
+                    event.target.value = '';
+                  }}
+                />
+                {uploadFile.isPending ? 'Загружаем…' : 'Загрузить файл'}
+              </label>
               <Button variant="ghost" size="m" onClick={runParse} loading={runTool.isPending}>
                 Разобрать
               </Button>
             </div>
+            <p className="mt-2 text-[11px] text-ink-muted/70">PDF, DOCX или TXT · до 5 МБ · до 3 файлов</p>
           </div>
 
           <div className="rounded-[20px] border border-white/10 bg-surface-1 p-4">
@@ -326,6 +359,7 @@ export function AiPage() {
     </section>
   );
 }
+
 
 
 

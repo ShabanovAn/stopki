@@ -105,6 +105,8 @@ export class EmployerJobsService {
           employmentType: input.employmentType,
           experienceLevel: input.experienceLevel,
           skills: input.skills,
+          contactTelegram: input.contactTelegram ?? null,
+          contactEmail: input.contactEmail ?? null,
           status: 'pending_moderation',
           dataOrigin: 'live',
           qualityScore: 0.8,
@@ -169,6 +171,8 @@ export class EmployerJobsService {
           employmentType: input.employmentType,
           experienceLevel: input.experienceLevel,
           skills: input.skills,
+          contactTelegram: input.contactTelegram ?? null,
+          contactEmail: input.contactEmail ?? null,
           contentHash,
           status: nextStatus,
         },
@@ -369,3 +373,4 @@ export class EmployerJobsService {
     return job;
   }
 }
+
