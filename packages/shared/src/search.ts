@@ -16,6 +16,9 @@ export const searchQuerySchema = z.object({
   currency: z.enum(currencies).optional(),
   days: z.coerce.number().int().min(1).max(365).optional(),
   country: z.string().length(2).toUpperCase().optional(),
+  countries: z.string().optional(),
+  professions: z.string().optional(),
+  industries: z.string().optional(),
   sort: z.enum(searchSorts).default('relevance'),
   limit: z.coerce.number().int().min(1).max(50).default(20),
   cursor: z.string().optional(),
@@ -33,6 +36,9 @@ export interface SearchFilters {
   currency: string | null;
   days: number | null;
   country: string | null;
+  countries: string[];
+  professionIds: string[];
+  industryIds: string[];
   sort: SearchSort;
 }
 
@@ -55,6 +61,9 @@ export function parseCsvList(value: string | undefined, allowed: readonly string
 }
 
 export function toSearchFilters(query: SearchQuery): SearchFilters {
+  const legacies = query.country ? [query.country] : [];
+  const countries = [...legacies, ...splitList(query.countries)];
+
   return {
     q: query.q ?? '',
     city: query.city ?? null,
@@ -70,8 +79,18 @@ export function toSearchFilters(query: SearchQuery): SearchFilters {
     salaryMin: query.salaryMin ?? null,
     currency: query.currency ?? null,
     days: query.days ?? null,
-    country: query.country ?? null,
+    country: countries[0] ?? null,
+    countries,
+    professionIds: splitList(query.professions),
+    industryIds: splitList(query.industries),
     sort: query.sort,
   };
+}
+
+function splitList(value: string | undefined): string[] {
+  if (!value) {
+    return [];
+  }
+  return [...new Set(value.split(',').map((item) => item.trim()).filter(Boolean))];
 }
 

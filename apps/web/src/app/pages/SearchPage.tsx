@@ -12,6 +12,16 @@ import {
   type SearchState,
 } from '../../features/search/search-params';
 import { useSearch } from '../../features/search/useSearch';
+import { useTaxonomy } from '../../features/search/useTaxonomy';
+
+const COUNTRY_LABEL: Record<string, string> = {
+  RU: 'Россия',
+  KZ: 'Казахстан',
+  BY: 'Беларусь',
+  KG: 'Кыргызстан',
+  UZ: 'Узбекистан',
+  AM: 'Армения',
+};
 
 const SORT_LABELS: Record<(typeof searchSorts)[number], string> = {
   relevance: 'По релевантности',
@@ -59,6 +69,10 @@ export function SearchPage() {
   const items = search.data?.pages.flatMap((page) => page.items) ?? [];
   const total = search.data?.pages[0]?.total ?? 0;
   const activeCount = countActiveFilters(state);
+  const professions = useTaxonomy('professions');
+  const industries = useTaxonomy('industries');
+  const professionNames = new Map((professions.data?.items ?? []).map((item) => [item.id, item.nameRu]));
+  const industryNames = new Map((industries.data?.items ?? []).map((item) => [item.id, item.nameRu]));
 
   const chips: Array<{ key: string; label: string; remove: () => void }> = [];
   if (state.city) {
@@ -69,6 +83,36 @@ export function SearchPage() {
       key: `mode-${mode}`,
       label: MODE_LABEL[mode] ?? mode,
       remove: () => applyState({ ...state, workModes: state.workModes.filter((item) => item !== mode) }),
+    });
+  }
+  for (const profession of state.professions) {
+    chips.push({
+      key: `profession-${profession}`,
+      label: professionNames.get(profession) ?? profession,
+      remove: () =>
+        applyState({
+          ...state,
+          professions: state.professions.filter((item) => item !== profession),
+        }),
+    });
+  }
+  for (const industry of state.industries) {
+    chips.push({
+      key: `industry-${industry}`,
+      label: industryNames.get(industry) ?? industry,
+      remove: () =>
+        applyState({ ...state, industries: state.industries.filter((item) => item !== industry) }),
+    });
+  }
+  for (const country of state.countries) {
+    if (state.countries.length === 1 && country === 'RU') {
+      continue;
+    }
+    chips.push({
+      key: `country-${country}`,
+      label: COUNTRY_LABEL[country] ?? country,
+      remove: () =>
+        applyState({ ...state, countries: state.countries.filter((item) => item !== country) }),
     });
   }
   if (state.salaryMin) {
@@ -83,13 +127,6 @@ export function SearchPage() {
       key: 'days',
       label: `за ${state.days} дней`,
       remove: () => applyState({ ...state, days: '' }),
-    });
-  }
-  if (state.country && state.country !== 'RU') {
-    chips.push({
-      key: 'country',
-      label: 'Моя страна',
-      remove: () => applyState({ ...state, country: '' }),
     });
   }
 

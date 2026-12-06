@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Icon, Sheet } from '../../shared/ui';
 import { countActiveFilters, type SearchState } from './search-params';
+import { useTaxonomy } from './useTaxonomy';
 
 const MODES: Array<{ value: string; label: string }> = [
   { value: 'office', label: 'Офис' },
@@ -23,6 +24,15 @@ const EXPERIENCE: Array<{ value: string; label: string }> = [
   { value: 'senior', label: 'Senior' },
   { value: 'lead', label: 'Lead' },
   { value: 'executive', label: 'Директор' },
+];
+
+const COUNTRY_OPTIONS = [
+  { value: 'RU', label: 'Россия' },
+  { value: 'KZ', label: 'Казахстан' },
+  { value: 'BY', label: 'Беларусь' },
+  { value: 'KG', label: 'Кыргызстан' },
+  { value: 'UZ', label: 'Узбекистан' },
+  { value: 'AM', label: 'Армения' },
 ];
 
 const DAYS: Array<{ value: string; label: string }> = [
@@ -121,6 +131,8 @@ interface FilterSheetProps {
 
 export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps) {
   const [draft, setDraft] = useState<SearchState>(state);
+  const professions = useTaxonomy('professions', open);
+  const industries = useTaxonomy('industries', open);
 
   useEffect(() => {
     if (open) {
@@ -139,8 +151,10 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
       experienceLevels: [],
       salaryMin: '',
       currency: '',
+      professions: [],
+      industries: [],
+      countries: ['RU'],
       days: '7',
-      country: 'RU',
     });
 
   return (
@@ -153,7 +167,19 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
           <Button variant="ghost" size="m" onClick={reset}>
             Сбросить
           </Button>
-          <Button fullWidth onClick={() => onApply(draft)}>
+          <Button
+            fullWidth
+            onClick={() =>
+              onApply({
+                ...draft,
+                countries: draft.workModes.includes('remote')
+                  ? []
+                  : draft.countries.length > 0
+                    ? draft.countries
+                    : ['RU'],
+              })
+            }
+          >
             Показать{selectedCount > 0 ? ` · ${selectedCount}` : ''}
           </Button>
         </div>
@@ -177,10 +203,38 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
         </Section>
 
         <ChipGroup
+          title="Профессиональное направление"
+          items={(professions.data?.items ?? []).map((item) => ({ value: item.id, label: item.nameRu }))}
+          selected={draft.professions}
+          onToggle={(value) =>
+            setDraft({ ...draft, professions: toggle(draft.professions, value) })
+          }
+        />
+
+        <ChipGroup
+          title="Отрасль компании"
+          items={(industries.data?.items ?? []).map((item) => ({ value: item.id, label: item.nameRu }))}
+          selected={draft.industries}
+          onToggle={(value) => setDraft({ ...draft, industries: toggle(draft.industries, value) })}
+        />
+
+        <ChipGroup
           title="Формат работы"
           items={MODES}
           selected={draft.workModes}
-          onToggle={(value) => setDraft({ ...draft, workModes: toggle(draft.workModes, value) })}
+          onToggle={(value) => {
+            const workModes = toggle(draft.workModes, value);
+            const remote = workModes.includes('remote');
+            setDraft({
+              ...draft,
+              workModes,
+              countries: remote
+                ? []
+                : draft.countries.length > 0
+                  ? draft.countries
+                  : ['RU'],
+            });
+          }}
         />
 
         <ChipGroup
@@ -232,13 +286,24 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
           </div>
         </Section>
 
-        <ChipGroup
-          title="Страна"
-          hint="для удалённых"
-          items={[{ value: 'RU', label: 'Моя страна' }]}
-          selected={draft.country ? [draft.country] : []}
-          onToggle={(value) => setDraft({ ...draft, country: draft.country === value ? '' : value })}
-        />
+        {draft.workModes.includes('remote') ? (
+          <Section title="Страна" hint="для удалённых">
+            <p className="rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3 text-[12px] leading-relaxed text-ink-muted">
+              Для удалённой работы показываем вакансии из всех стран. Уберите «Удалённо», чтобы
+              выбрать конкретные страны.
+            </p>
+          </Section>
+        ) : (
+          <ChipGroup
+            title="Страна"
+            hint="по умолчанию Россия"
+            items={COUNTRY_OPTIONS}
+            selected={draft.countries}
+            onToggle={(value) =>
+              setDraft({ ...draft, countries: toggle(draft.countries, value) })
+            }
+          />
+        )}
 
         <Section title="Дата публикации">
           <div className="flex flex-wrap gap-2">
@@ -256,3 +321,4 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
     </Sheet>
   );
 }
+

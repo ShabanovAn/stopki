@@ -18,6 +18,7 @@ describe('search-params', () => {
       q: 'react',
       city: 'Москва',
       workModes: ['remote', 'hybrid'],
+      countries: [],
       salaryMin: '200000',
       days: '7',
       sort: 'date',
@@ -27,7 +28,12 @@ describe('search-params', () => {
   it('пишет в URL период и страну по умолчанию', () => {
     const params = buildSearchParams(emptySearchState);
     expect(params.get('days')).toBe('7');
-    expect(params.get('country')).toBe('RU');
+    expect(params.get('countries')).toBe('RU');
+  });
+
+  it('для удалённой работы не передаёт страну', () => {
+    const params = buildSearchParams({ ...emptySearchState, workModes: ['remote'] });
+    expect(params.get('countries')).toBeNull();
   });
 
   it('чистит неизвестные значения', () => {

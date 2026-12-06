@@ -1,4 +1,4 @@
-import type { SearchFilters } from '@stopki/shared';
+﻿import type { SearchFilters } from '@stopki/shared';
 import { describe, expect, it } from 'vitest';
 import { buildSearchOrder, buildSearchWhere, parseOffset } from './query-builder';
 
@@ -12,6 +12,9 @@ const base: SearchFilters = {
   currency: null,
   days: null,
   country: null,
+  countries: [],
+  professionIds: [],
+  industryIds: [],
   sort: 'relevance',
 };
 
@@ -106,4 +109,5 @@ describe('parseOffset', () => {
     expect(parseOffset('999999')).toBe(0);
   });
 });
+
 

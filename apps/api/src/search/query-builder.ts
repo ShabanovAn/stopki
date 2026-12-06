@@ -45,8 +45,18 @@ export function buildSearchWhere(filters: SearchFilters, demoMode: boolean): Pri
     parts.push(Prisma.sql`published_at >= now() - make_interval(days => ${filters.days}::int)`);
   }
 
-  if (filters.country !== null) {
+  if (filters.professionIds.length > 0) {
+    parts.push(Prisma.sql`profession_id = ANY(${filters.professionIds}::text[])`);
+  }
+
+  if (filters.industryIds.length > 0) {
+    parts.push(Prisma.sql`industry_id = ANY(${filters.industryIds}::text[])`);
+  }
+
+  if (filters.countries.length > 0) {
     // Вакансии без страны (внутренние, старые записи) не скрываем.
+    parts.push(Prisma.sql`(country_code = ANY(${filters.countries}::text[]) OR country_code IS NULL)`);
+  } else if (filters.country !== null) {
     parts.push(Prisma.sql`(country_code = ${filters.country} OR country_code IS NULL)`);
   }
 
