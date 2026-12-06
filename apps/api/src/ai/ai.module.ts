@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
@@ -28,6 +28,7 @@ import { MockProvider, OpenAiProvider } from './providers';
       },
     },
   ],
-  exports: [AiService],
+  exports: [AiService, LLM_PROVIDER],
 })
 export class AiModule {}
+

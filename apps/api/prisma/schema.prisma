@@ -356,6 +356,19 @@ model ClassificationMapping {
   @@map("classification_mappings")
 }
 
+model ClassificationCorrection {
+  id          String   @id @default(uuid()) @db.Uuid
+  jobId       String   @map("job_id") @db.Uuid
+  field       String
+  oldValue    String?  @map("old_value")
+  newValue    String   @map("new_value")
+  correctedBy String   @map("corrected_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([jobId, createdAt])
+  @@map("classification_corrections")
+}
+
 model JobSource {
   id          String    @id @default(uuid()) @db.Uuid
   jobId       String    @map("job_id") @db.Uuid

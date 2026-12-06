@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 
 export const APP_VERSION = '0.1.0';
 
@@ -23,6 +23,7 @@ const rawEnvSchema = z.object({
   HH_FIXTURES: z.enum(['true', 'false']).default('false'),
   ADMIN_API_TOKEN: z.string().min(16, 'ADMIN_API_TOKEN минимум 16 символов').optional(),
   AI_PROVIDER: z.enum(['disabled', 'openai', 'mock']).default('disabled'),
+  AI_CLASSIFICATION_ENABLED: z.enum(['true', 'false']).default('false'),
   AI_BASE_URL: z.url().default('https://api.openai.com/v1'),
   AI_API_KEY: z.string().min(10).optional(),
   AI_MODEL: z.string().default('gpt-4o-mini'),
@@ -39,6 +40,7 @@ export type Env = z.infer<typeof rawEnvSchema> & {
   demoMode: boolean;
   useHhFixtures: boolean;
   serveWeb: boolean;
+  aiClassificationEnabled: boolean;
 };
 
 /**
@@ -92,5 +94,7 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
     demoMode,
     useHhFixtures: env.HH_FIXTURES === 'true',
     serveWeb: env.SERVE_WEB === 'true',
+    aiClassificationEnabled: env.AI_CLASSIFICATION_ENABLED === 'true',
   };
 }
+
