@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react';
+﻿import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { JobCard } from '@stopki/shared';
 import { useCardStack } from './useCardStack';
@@ -22,7 +22,8 @@ function makeJob(index: number): JobCard {
     sourceName: null,
     matchScore: 50,
     matchReasons: [],
-    isDemo: true,
+    verified: false,
+  isDemo: true,
   };
 }
 
@@ -140,3 +141,4 @@ describe('useCardStack', () => {
     expect(result.current.cards).toHaveLength(1);
   });
 });
+

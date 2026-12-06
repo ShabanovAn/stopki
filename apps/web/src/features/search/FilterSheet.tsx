@@ -36,9 +36,10 @@ const COUNTRY_OPTIONS = [
 ];
 
 const DAYS: Array<{ value: string; label: string }> = [
-  { value: '7', label: 'За неделю' },
-  { value: '30', label: 'За месяц' },
-  { value: '', label: 'За всё время' },
+  { value: '1', label: 'День' },
+  { value: '7', label: 'Неделя' },
+  { value: '30', label: 'Месяц' },
+  { value: '', label: 'Всё' },
 ];
 
 const CURRENCIES = [
@@ -306,14 +307,20 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
         )}
 
         <Section title="Дата публикации">
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-4 gap-1 rounded-2xl border border-white/10 bg-surface-1 p-1">
             {DAYS.map((item) => (
-              <Chip
+              <button
                 key={item.label}
-                label={item.label}
-                active={draft.days === item.value}
+                type="button"
                 onClick={() => setDraft({ ...draft, days: item.value })}
-              />
+                className={`h-9 rounded-xl text-[12px] font-medium transition-colors ${
+                  draft.days === item.value
+                    ? 'bg-emerald/20 text-emerald-light'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </button>
             ))}
           </div>
         </Section>
@@ -321,4 +328,5 @@ export function FilterSheet({ open, state, onClose, onApply }: FilterSheetProps)
     </Sheet>
   );
 }
+
 

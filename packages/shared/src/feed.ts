@@ -20,6 +20,7 @@ export const jobCardSchema = z.object({
   matchScore: z.number().int().min(0).max(100),
   matchReasons: z.array(z.string()),
   isDemo: z.boolean(),
+  verified: z.boolean().default(false),
 });
 
 export type JobCard = z.infer<typeof jobCardSchema>;
@@ -71,3 +72,4 @@ export const favoriteNoteSchema = z.object({
 });
 
 export type FavoriteNoteInput = z.infer<typeof favoriteNoteSchema>;
+

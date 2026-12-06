@@ -226,8 +226,13 @@ export function JobDetailPage() {
           .join(' · ')}
       </p>
 
-      {(data.premium || data.applicationsCount > 0) && (
+      {(data.premium || data.applicationsCount > 0 || data.verified) && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
+          {data.verified && (
+            <span className="rounded-full border border-emerald/30 bg-emerald/10 px-2.5 py-1 text-[11px] font-medium text-emerald-light">
+              ✓ Проверено
+            </span>
+          )}
           {data.premium && (
             <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[11px] font-medium text-gold">
               Премиум

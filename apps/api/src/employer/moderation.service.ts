@@ -46,6 +46,7 @@ export class ModerationService {
         where: { id: jobId },
         data: {
           status: 'active',
+          verified: true,
           publishedAt: new Date(),
           lastSeenAt: new Date(),
           lastCheckedAt: new Date(),

@@ -3,6 +3,7 @@ import { currencies, employmentTypes, experienceLevels, workModes } from './doma
 import { jobCardSchema } from './feed';
 
 export const searchSorts = ['relevance', 'date', 'salary'] as const;
+export const publishedRanges = ['day', 'week', 'month', 'all'] as const;
 export type SearchSort = (typeof searchSorts)[number];
 
 /** Параметры запроса в том виде, как они приходят строкой в query string. */
@@ -19,6 +20,7 @@ export const searchQuerySchema = z.object({
   countries: z.string().optional(),
   professions: z.string().optional(),
   industries: z.string().optional(),
+  published: z.enum(publishedRanges).optional(),
   sort: z.enum(searchSorts).default('relevance'),
   limit: z.coerce.number().int().min(1).max(50).default(20),
   cursor: z.string().optional(),
@@ -63,6 +65,11 @@ export function parseCsvList(value: string | undefined, allowed: readonly string
 export function toSearchFilters(query: SearchQuery): SearchFilters {
   const legacies = query.country ? [query.country] : [];
   const countries = [...legacies, ...splitList(query.countries)];
+  const publishedDays: Record<string, number | null> = { day: 1, week: 7, month: 30, all: null };
+  const days: number | null =
+    query.published !== undefined
+      ? (publishedDays[query.published] ?? null)
+      : (query.days ?? null);
 
   return {
     q: query.q ?? '',
@@ -78,7 +85,7 @@ export function toSearchFilters(query: SearchQuery): SearchFilters {
     ) as SearchFilters['experienceLevels'],
     salaryMin: query.salaryMin ?? null,
     currency: query.currency ?? null,
-    days: query.days ?? null,
+    days,
     country: countries[0] ?? null,
     countries,
     professionIds: splitList(query.professions),

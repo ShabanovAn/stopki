@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+﻿import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { JobCard as JobCardData } from '@stopki/shared';
 import { JobCard } from './JobCard';
@@ -21,6 +21,7 @@ const job: JobCardData = {
   sourceName: 'Демо-источник',
   matchScore: 89,
   matchReasons: ['Совпадают навыки: React, TypeScript', 'Удалённый формат'],
+  verified: false,
   isDemo: true,
 };
 
@@ -55,3 +56,4 @@ describe('JobCard', () => {
     expect(screen.getByText('2 ч назад')).toBeInTheDocument();
   });
 });
+

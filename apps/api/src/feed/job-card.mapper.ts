@@ -1,4 +1,4 @@
-import type { JobCard } from '@stopki/shared';
+﻿import type { JobCard } from '@stopki/shared';
 import type { Job, JobSource, Source } from '@prisma/client';
 import { computeMatchScore, type MatchProfile } from './match-score';
 
@@ -62,6 +62,9 @@ export function toJobCard(job: JobWithSources, profile: MatchProfile | null): Jo
     sourceName: primary?.source.name ?? null,
     matchScore: match.score,
     matchReasons: match.reasons,
+    verified: job.verified,
     isDemo: job.dataOrigin === 'demo',
   };
 }
+
+

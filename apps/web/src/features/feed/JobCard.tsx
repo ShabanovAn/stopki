@@ -79,7 +79,14 @@ export function JobCardBody({ job }: { job: JobCardData }) {
           </span>
           <div className="min-w-0">
             <p className="truncate text-[13px] font-medium text-ink">{job.company}</p>
-            <p className="truncate text-[11px] text-ink-muted">{job.sourceName ?? 'Источник не указан'}</p>
+            <p className="truncate text-[11px] text-ink-muted">
+              {job.sourceName ?? 'Источник не указан'}
+              {job.verified && (
+                <span className="ml-1.5 inline-flex items-center gap-0.5 text-emerald-light">
+                  ✓ Проверено
+                </span>
+              )}
+            </p>
           </div>
         </div>
 

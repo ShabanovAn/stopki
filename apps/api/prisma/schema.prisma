@@ -299,6 +299,7 @@ model Job {
   lastCheckedAt        DateTime?        @map("last_checked_at")
   status               JobStatus        @default(active)
   premium              Boolean          @default(false)
+  verified             Boolean          @default(false)
   qualityScore         Decimal          @default(0.7) @map("quality_score") @db.Decimal(4, 3)
   contentHash          String?          @map("content_hash")
   dataOrigin           String           @default("live") @map("data_origin")
@@ -315,6 +316,7 @@ model Job {
   industry   Industry?   @relation(fields: [industryId], references: [id], onDelete: SetNull)
 
   @@index([status, publishedAt])
+  @@index([publishedAt])
   @@index([contentHash])
   @@index([companyId])
   @@index([professionId])

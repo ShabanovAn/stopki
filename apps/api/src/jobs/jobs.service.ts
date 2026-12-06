@@ -47,6 +47,53 @@ export class JobsService {
     };
   }
 
+  async verify(jobId: string): Promise<{ verified: boolean; httpStatus: number | null }> {
+    const job = await this.prisma.job.findUnique({
+      where: { id: jobId },
+      include: { sources: { orderBy: { isPrimary: 'desc' } } },
+    });
+
+    if (!job) {
+      throw new NotFoundException({ code: 'JOB_NOT_FOUND', message: 'Вакансия не найдена' });
+    }
+
+    let verified = job.ownerType === 'platform';
+    let httpStatus: number | null = null;
+
+    const url = job.sources[0]?.url ?? null;
+    if (!verified && url) {
+      try {
+        let response = await fetch(url, {
+          method: 'HEAD',
+          redirect: 'follow',
+          signal: AbortSignal.timeout(6_000),
+          headers: { 'User-Agent': 'Stopki/0.1 (link check)' },
+        });
+
+        if (response.status === 405 || response.status === 403) {
+          response = await fetch(url, {
+            method: 'GET',
+            redirect: 'follow',
+            signal: AbortSignal.timeout(6_000),
+            headers: { 'User-Agent': 'Stopki/0.1 (link check)' },
+          });
+        }
+
+        httpStatus = response.status;
+        verified = response.status < 400;
+      } catch {
+        verified = false;
+      }
+    }
+
+    const updated = await this.prisma.job.update({
+      where: { id: jobId },
+      data: { verified, lastCheckedAt: new Date() },
+    });
+
+    return { verified: updated.verified, httpStatus };
+  }
+
   async recordView(userId: string, jobId: string): Promise<{ ok: true }> {
     const job = await this.prisma.job.findUnique({ where: { id: jobId }, select: { id: true } });
 
