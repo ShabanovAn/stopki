@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { buildSearchParams, countActiveFilters, emptySearchState, parseSearchState } from './search-params';
 
 describe('search-params', () => {
@@ -62,5 +62,22 @@ describe('search-params', () => {
     const params = buildSearchParams({ ...emptySearchState, q: 'qa' }, { limit: 20, cursor: '40' });
     expect(params.get('limit')).toBe('20');
     expect(params.get('cursor')).toBe('40');
+  });
+
+  it('передаёт профессии, отрасли и страны', () => {
+    const params = buildSearchParams({
+      ...emptySearchState,
+      professions: ['it', 'design'],
+      industries: ['finance'],
+      countries: ['RU', 'KZ'],
+    });
+    expect(params.get('professions')).toBe('it,design');
+    expect(params.get('industries')).toBe('finance');
+    expect(params.get('countries')).toBe('RU,KZ');
+  });
+
+  it('для удалёнки очищает страны при разборе URL', () => {
+    const state = parseSearchState(new URLSearchParams('workModes=remote&countries=RU'));
+    expect(state.countries).toEqual([]);
   });
 });
