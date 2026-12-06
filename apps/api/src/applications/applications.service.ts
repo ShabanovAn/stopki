@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   ConflictException,
   Injectable,
@@ -102,6 +102,7 @@ export class ApplicationsService {
           channel,
           status,
           coverLetter: letterText,
+          resumeSnapshot: input.resumeText ?? null,
           resumeId: input.resumeId ?? null,
           coverLetterId: input.coverLetterId ?? null,
           sourceUrl: channel === 'external_redirect' ? redirectUrl : null,
@@ -113,6 +114,7 @@ export class ApplicationsService {
         update: {
           status,
           coverLetter: letterText ?? existing?.coverLetter ?? null,
+          resumeSnapshot: input.resumeText ?? existing?.resumeSnapshot ?? null,
           resumeId: input.resumeId ?? existing?.resumeId ?? null,
           coverLetterId: input.coverLetterId ?? existing?.coverLetterId ?? null,
           sourceUrl: channel === 'external_redirect' ? redirectUrl : null,
@@ -270,3 +272,4 @@ export class ApplicationsService {
     return { items, total };
   }
 }
+

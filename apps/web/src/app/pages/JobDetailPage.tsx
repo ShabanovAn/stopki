@@ -4,6 +4,7 @@ import { ApiError } from '../../shared/lib/api-client';
 import { openExternalLink, hapticImpact } from '../../shared/lib/telegram';
 import { Button, EmptyState, Icon } from '../../shared/ui';
 import { useJob, useJobActions } from '../../features/jobs/useJob';
+import { ApplySheet } from '../../features/applications/ApplySheet';
 
 const WORK_MODE_LABEL: Record<string, string> = {
   office: 'Офис',
@@ -80,6 +81,7 @@ export function JobDetailPage() {
   const actions = useJobActions(id);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [applyOpen, setApplyOpen] = useState(false);
   const viewed = useRef(false);
 
   useEffect(() => {
@@ -363,9 +365,9 @@ export function JobDetailPage() {
               className="flex-1"
               disabled={applied}
               loading={busy}
-              onClick={() => void apply()}
+              onClick={() => setApplyOpen(true)}
             >
-              {applied ? 'Отклик отправлен' : busy ? 'Отправляем…' : 'Откликнуться'}
+              {applied ? 'Отклик отправлен' : 'Откликнуться'}
             </Button>
           ) : applied ? (
             <Button variant="ghost" disabled className="flex-1">
@@ -392,6 +394,19 @@ export function JobDetailPage() {
           )}
         </div>
       </div>
+
+      {applyOpen && (
+        <ApplySheet
+          jobId={data.id}
+          open={applyOpen}
+          onClose={() => setApplyOpen(false)}
+          onApplied={() => {
+            actions.refresh();
+            setMessage('Отклик отправлен работодателю');
+          }}
+        />
+      )}
     </section>
   );
 }
+

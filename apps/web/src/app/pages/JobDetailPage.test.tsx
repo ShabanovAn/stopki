@@ -159,6 +159,9 @@ describe('JobDetailPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Откликнуться' }));
 
+    expect(await screen.findByText('Перед откликом')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Отправить отклик' }));
+
     await waitFor(() => {
       const applied = fetchMock.mock.calls.some(
         ([url, init]) => init?.method === 'POST' && String(url).includes('/apply'),

@@ -62,6 +62,7 @@ export type JobDetail = z.infer<typeof jobDetailSchema>;
 export const applyInputSchema = z.object({
   coverLetter: z.string().trim().max(4000, 'Письмо не длиннее 4000 символов').optional(),
   resumeId: z.uuid().optional(),
+  resumeText: z.string().trim().max(8000, 'Резюме не длиннее 8000 символов').optional(),
   coverLetterId: z.uuid().optional(),
 });
 
