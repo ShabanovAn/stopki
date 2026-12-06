@@ -294,15 +294,57 @@ async function seedTaxonomy(): Promise<{ professions: number; industries: number
   };
 }
 
+async function seedClassificationMappings(): Promise<number> {
+  const mappings: Array<{
+    sourceValue: string;
+    professionId: string | null;
+    industryId: string | null;
+    confidence: number;
+  }> = [
+    { sourceValue: 'Продажи, закупки, снабжение, торговля', professionId: 'sales', industryId: 'ecommerce', confidence: 0.7 },
+    { sourceValue: 'Туризм, гостиницы, рестораны', professionId: null, industryId: 'tourism', confidence: 0.7 },
+    { sourceValue: 'Рабочие специальности', professionId: 'production', industryId: 'production', confidence: 0.8 },
+    { sourceValue: 'Производство', professionId: 'production', industryId: 'production', confidence: 0.8 },
+    { sourceValue: 'Строительство, ремонт, стройматериалы, недвижимость', professionId: 'construction', industryId: 'construction', confidence: 0.8 },
+    { sourceValue: 'Добывающая промышленность', professionId: 'production', industryId: 'production', confidence: 0.75 },
+    { sourceValue: 'Образование, наука', professionId: 'education', industryId: 'education', confidence: 0.8 },
+    { sourceValue: 'Информационные технологии, телекоммуникации', professionId: 'it', industryId: 'it', confidence: 0.85 },
+    { sourceValue: 'Финансы, бухгалтерия, банки', professionId: 'finance', industryId: 'finance', confidence: 0.85 },
+    { sourceValue: 'Медицина, фармацевтика', professionId: 'medicine', industryId: 'medicine', confidence: 0.85 },
+    { sourceValue: 'Транспорт, логистика, склад', professionId: 'logistics', industryId: 'production', confidence: 0.8 },
+  ];
+
+  for (const mapping of mappings) {
+    await prisma.classificationMapping.upsert({
+      where: { source_sourceValue: { source: 'trudvsem', sourceValue: mapping.sourceValue } },
+      create: {
+        source: 'trudvsem',
+        sourceValue: mapping.sourceValue,
+        professionId: mapping.professionId,
+        industryId: mapping.industryId,
+        confidence: mapping.confidence,
+      },
+      update: {
+        professionId: mapping.professionId,
+        industryId: mapping.industryId,
+        confidence: mapping.confidence,
+      },
+    });
+  }
+
+  return mappings.length;
+}
+
 async function main(): Promise<void> {
   await seedPlans();
   const demoCount = await seedDemoJobs();
   const platformCount = await seedPlatformJobs();
   const sourceCount = await seedSources();
   const taxonomy = await seedTaxonomy();
+  const mappings = await seedClassificationMappings();
 
   console.warn(
-    `Сиды применены: тарифы ${plans.map((plan) => plan.code).join(', ')}, демо-вакансий: ${demoCount}, вакансий платформы: ${platformCount}, источников: ${sourceCount}, профессий: ${taxonomy.professions}, отраслей: ${taxonomy.industries}`,
+    `Сиды применены: тарифы ${plans.map((plan) => plan.code).join(', ')}, демо-вакансий: ${demoCount}, вакансий платформы: ${platformCount}, источников: ${sourceCount}, профессий: ${taxonomy.professions}, отраслей: ${taxonomy.industries}, маппингов: ${mappings}`,
   );
 }
 

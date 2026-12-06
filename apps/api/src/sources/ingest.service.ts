@@ -2,6 +2,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { createHash } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.module';
+import { ClassificationService, type ClassificationResult } from '../classification/classification.service';
 import type { Connector, NormalizedVacancy } from './connector.types';
 
 export const CONNECTORS = Symbol('CONNECTORS');
@@ -26,6 +27,7 @@ const DEFAULT_PER_PAGE = 50;
 export class IngestService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly classification: ClassificationService,
     @Inject(CONNECTORS) private readonly connectors: Map<string, Connector>,
   ) {}
 
@@ -95,11 +97,20 @@ export class IngestService {
             continue;
           }
 
+          const classification = await this.classification.classify({
+            sourceSlug: source.slug,
+            sourceCategory: normalized.sourceCategory ?? null,
+            title: normalized.title,
+            description: normalized.description,
+            companyName: normalized.companyName,
+          });
+
           const outcome = await this.persistVacancy(
             source.id,
             source.trustScore,
             source.premium,
             normalized,
+            classification,
           );
           stats[outcome] += 1;
         } catch {
@@ -183,6 +194,7 @@ export class IngestService {
     trustScore: Prisma.Decimal | number,
     premium: boolean,
     vacancy: NormalizedVacancy,
+    classification: ClassificationResult | null,
   ): Promise<'created' | 'updated' | 'merged'> {
     const fields = {
       title: vacancy.title,
@@ -200,17 +212,36 @@ export class IngestService {
       skills: vacancy.skills,
       publishedAt: vacancy.publishedAt,
       contentHash: vacancy.contentHash,
+      professionId: classification?.professionId ?? null,
+      industryId: classification?.industryId ?? null,
+      professionConfidence: classification?.professionConfidence ?? null,
+      industryConfidence: classification?.industryConfidence ?? null,
+      classificationSource: classification?.source ?? null,
       lastSeenAt: new Date(),
       lastCheckedAt: new Date(),
     };
 
     const existing = await this.prisma.jobSource.findUnique({
       where: { sourceId_externalId: { sourceId, externalId: vacancy.externalId } },
+      include: { job: { select: { classificationSource: true } } },
     });
 
     if (existing) {
+      // Ручную классификацию модератора повторный ingest не перезаписывает.
+      const keepManual = existing.job.classificationSource === 'manual';
+      const updateFields = keepManual
+        ? {
+            ...fields,
+            professionId: undefined,
+            industryId: undefined,
+            professionConfidence: undefined,
+            industryConfidence: undefined,
+            classificationSource: undefined,
+          }
+        : fields;
+
       await this.prisma.$transaction([
-        this.prisma.job.update({ where: { id: existing.jobId }, data: fields }),
+        this.prisma.job.update({ where: { id: existing.jobId }, data: updateFields }),
         this.prisma.jobSource.update({
           where: { id: existing.id },
           data: { url: vacancy.url, lastSeenAt: new Date() },

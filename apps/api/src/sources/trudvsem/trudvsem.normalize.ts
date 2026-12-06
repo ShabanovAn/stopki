@@ -1,4 +1,4 @@
-import type { EmploymentType, ExperienceLevel, WorkMode } from '@prisma/client';
+﻿import type { EmploymentType, ExperienceLevel, WorkMode } from '@prisma/client';
 import { computeContentHash } from '../../common/content-hash';
 import type { NormalizedVacancy } from '../connector.types';
 
@@ -22,6 +22,7 @@ export interface TrudvsemVacancy {
   requirement?: { experience?: number | null } | null;
   addresses?: { address?: Array<{ location?: string | null }> } | null;
   skills?: string[] | null;
+  category?: { specialisation?: string | null } | null;
 }
 
 function clean(value: string | null | undefined): string {
@@ -160,6 +161,7 @@ export function normalizeTrudvsemVacancy(
     experienceLevel: normalizeExperience(vacancy.requirement?.experience),
     skills,
     publishedAt,
+    sourceCategory: clean(vacancy.category?.specialisation) || null,
     contentHash: computeContentHash({
       title,
       companyName,
@@ -170,3 +172,4 @@ export function normalizeTrudvsemVacancy(
     }),
   };
 }
+

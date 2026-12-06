@@ -342,6 +342,20 @@ model Industry {
   @@map("industries")
 }
 
+model ClassificationMapping {
+  id           String  @id @default(uuid()) @db.Uuid
+  source       String
+  sourceValue  String  @map("source_value")
+  professionId String? @map("profession_id")
+  industryId   String? @map("industry_id")
+  confidence   Float   @default(0.8)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([source, sourceValue])
+  @@index([source])
+  @@map("classification_mappings")
+}
+
 model JobSource {
   id          String    @id @default(uuid()) @db.Uuid
   jobId       String    @map("job_id") @db.Uuid

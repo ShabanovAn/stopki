@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
+import { ClassificationModule } from '../classification/classification.module';
 import { RedisModule } from '../redis/redis.module';
 import { AdminTokenGuard } from '../common/admin-token.guard';
 import type { Connector } from './connector.types';
@@ -10,7 +11,7 @@ import { TelegramChannelConnector } from './telegram/telegram.connector';
 import { TrudvsemConnector } from './trudvsem/trudvsem.connector';
 
 @Module({
-  imports: [RedisModule],
+  imports: [RedisModule, ClassificationModule],
   controllers: [SourcesAdminController],
   providers: [
     HhConnector,
@@ -38,4 +39,5 @@ import { TrudvsemConnector } from './trudvsem/trudvsem.connector';
   exports: [IngestService],
 })
 export class SourcesModule {}
+
 

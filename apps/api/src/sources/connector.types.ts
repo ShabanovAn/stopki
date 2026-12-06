@@ -27,6 +27,8 @@ export interface NormalizedVacancy {
   skills: string[];
   publishedAt: Date | null;
   contentHash: string;
+  /** Значение категории источника для маппинга (например, «Сфера деятельности» Trudvsem). */
+  sourceCategory?: string | null;
 }
 
 export interface FetchPageParams {
