@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AiModule } from './ai/ai.module';
 import { ApplicationsModule } from './applications/applications.module';
@@ -20,6 +20,7 @@ import { ResumesModule } from './resumes/resumes.module';
 import { SearchModule } from './search/search.module';
 import { SourcesModule } from './sources/sources.module';
 import { TaxonomyModule } from './taxonomy/taxonomy.module';
+import { DigestModule } from './digest/digest.module';
 
 @Module({
   imports: [
@@ -42,7 +43,9 @@ import { TaxonomyModule } from './taxonomy/taxonomy.module';
     MetricsModule,
     BotModule,
     TaxonomyModule,
+    DigestModule,
   ],
   providers: [{ provide: APP_INTERCEPTOR, useClass: MetricsInterceptor }],
 })
 export class AppModule {}
+

@@ -36,6 +36,7 @@ model User {
   firstName            String?  @map("first_name")
   lastName             String?  @map("last_name")
   languageCode         String   @default("ru") @map("language_code")
+  digestEnabled        Boolean  @default(false) @map("digest_enabled")
   status               UserStatus @default(active)
   onboardingCompletedAt DateTime? @map("onboarding_completed_at")
   createdAt            DateTime @default(now()) @map("created_at")

@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadGatewayException,
   Inject,
   Injectable,
@@ -7,6 +7,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { DigestService } from '../digest/digest.service';
 import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
 
@@ -52,7 +53,10 @@ export function secretEquals(provided: string, expected: string): boolean {
 export class BotService {
   private readonly logger = new Logger(BotService.name);
 
-  constructor(@Inject(ENV) private readonly env: Env) {}
+  constructor(
+    @Inject(ENV) private readonly env: Env,
+    private readonly digest?: DigestService,
+  ) {}
 
   get configured(): boolean {
     return Boolean(this.env.TELEGRAM_BOT_TOKEN && this.env.BOT_WEBHOOK_SECRET);
@@ -199,3 +203,4 @@ export class BotService {
 export function generateWebhookSecret(): string {
   return randomBytes(24).toString('hex');
 }
+
