@@ -183,11 +183,10 @@ export class DigestService {
 
     await this.send(
       chatId,
-      `Вакансии за сегодня под ваше резюме:\n\n${lines.join('\n\n')}`,
+      `Вакансии за сегодня под ваше резюме:\n\n${lines.join('\n\n')}\n\nОтключить: /digest off`,
       {
         inline_keyboard: [
           [{ text: 'Открыть Стопки', web_app: { url: this.env.WEBAPP_URL } }],
-          [{ text: 'Отписаться', callback_data: 'digest_off' }],
         ],
       },
     );
@@ -233,3 +232,4 @@ function formatSalary(min: number | null, max: number | null, currency: string |
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
+
