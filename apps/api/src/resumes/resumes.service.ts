@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import type { Resume, ResumeDetail, ResumesResponse, resumeVersionSchema } from '@stopki/shared';
 import type { z } from 'zod';
 import mammoth from 'mammoth';
-import pdfParse from 'pdf-parse';
+import { PDFParse } from 'pdf-parse';
 import { EntitlementsService } from '../entitlements/entitlements.service';
 import { PrismaService } from '../prisma/prisma.module';
 
@@ -21,8 +21,13 @@ async function extractText(file: UploadedResumeFile): Promise<string> {
   const isZip = file.buffer.subarray(0, 2).toString() === 'PK';
 
   if (isPdf) {
-    const parsed = await pdfParse(file.buffer);
-    return parsed.text.trim();
+    const parser = new PDFParse({ data: new Uint8Array(file.buffer) });
+    try {
+      const parsed = await parser.getText();
+      return parsed.text.trim();
+    } finally {
+      await parser.destroy();
+    }
   }
 
   if (isZip && file.originalname.toLowerCase().endsWith('.docx')) {
@@ -287,3 +292,4 @@ export class ResumesService {
     };
   }
 }
+
