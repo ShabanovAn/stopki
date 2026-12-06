@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+﻿import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Resume, ResumeDetail, ResumesResponse, resumeVersionSchema } from '@stopki/shared';
 import type { z } from 'zod';
 import mammoth from 'mammoth';
@@ -66,7 +66,7 @@ function toVersion(version: {
     id: version.id,
     versionNo: version.versionNo,
     text: readText(version.content),
-    origin: version.origin === 'ai' ? 'ai' : 'user',
+    origin: version.origin === 'ai' ? 'ai' : version.origin === 'file' ? 'file' : 'user',
     createdAt: version.createdAt.toISOString(),
   };
 }
@@ -292,4 +292,5 @@ export class ResumesService {
     };
   }
 }
+
 

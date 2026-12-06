@@ -36,7 +36,7 @@ export const resumeVersionSchema = z.object({
   id: z.uuid(),
   versionNo: z.number().int(),
   text: z.string(),
-  origin: z.enum(['user', 'ai']),
+  origin: z.enum(['user', 'ai', 'file']),
   createdAt: z.string(),
 });
 
